@@ -62,3 +62,7 @@ tools/v/test
 node_modules/
 hypercode
 hyperharness
+
+# Rust build output (never track)
+target/
+**/target/
