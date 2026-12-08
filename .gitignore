@@ -66,3 +66,7 @@ hyperharness
 # Rust build output (never track)
 target/
 **/target/
+
+# Test-produced SQLite artifacts (build/test byproducts, not documentation)
+.test_vector_rag.db
+*_test.db
