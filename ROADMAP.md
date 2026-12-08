@@ -67,3 +67,11 @@
 - [ ] CI/CD GitHub Action
 - [ ] MCP marketplace integration
 - [ ] Cloud-hosted version
+
+## Phase 7: Repository Health & Convergence (2026-12)
+- [x] Rebase-recovery protocol: all 5 stuck submodule rebases (litellm, amazon-q, auggie, llm-cli, mistral-vibe) safely aborted with zero progress loss (140/583/128/57/11 local commits preserved)
+- [x] Subprocess hang hardening (`cmd.WaitDelay` on all exec probes) — fixes TUI `/reload` freeze
+- [ ] Long-horizon: staged upstream reconciliation for forked CLI submodules (litellm especially: 20,984 upstream commits)
+- [ ] Streaming unit-test coverage for all provider `StreamChat` implementations
+- [ ] Full parity audit: hyperharness TUI vs pi-mono reference (snapshot tests)
+- [ ] Production deployment pipeline (systemd + dashboard sync)
