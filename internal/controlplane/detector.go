@@ -130,6 +130,9 @@ func (d *Detector) DetectAll(ctx context.Context) ([]Tool, error) {
 
 	tools := make([]Tool, 0, len(d.definitions))
 	for _, def := range d.definitions {
+		if ctx.Err() != nil {
+			break
+		}
 		tools = append(tools, d.detectTool(ctx, def))
 	}
 
@@ -152,6 +155,13 @@ func (d *Detector) detectTool(ctx context.Context, def definition) Tool {
 		Capabilities: append([]string(nil), def.Capabilities...),
 	}
 
+	// Bail out early if the overall budget is already exhausted so a cancelled
+	// sweep degrades to instant "timeout" results instead of spawning processes.
+	if ctx.Err() != nil {
+		tool.Version = "timeout"
+		return tool
+	}
+
 	executable, err := exec.LookPath(def.Command)
 	if err != nil {
 		return tool
@@ -163,7 +173,14 @@ func (d *Detector) detectTool(ctx context.Context, def definition) Tool {
 	commandCtx, cancel := context.WithTimeout(ctx, d.timeout)
 	defer cancel()
 
-	output, err := exec.CommandContext(commandCtx, executable, def.VersionArgs...).CombinedOutput()
+	// Windows .cmd/.bat shims spawn child processes that inherit the output
+	// pipe; killing the shim does not close the pipe handle, so CombinedOutput
+	// can block forever after context cancellation. WaitDelay forcibly closes
+	// the pipes once the context is done, bounding every probe.
+	cmd := exec.CommandContext(commandCtx, executable, def.VersionArgs...)
+	cmd.WaitDelay = 2 * time.Second
+
+	output, err := cmd.CombinedOutput()
 	if err != nil && commandCtx.Err() != nil {
 		tool.Version = "timeout"
 		return tool

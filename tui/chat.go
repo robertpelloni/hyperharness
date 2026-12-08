@@ -262,10 +262,17 @@ func detectAvailableProviders() []string {
 }
 
 func getGitBranch(wd string) string {
-	cmd := exec.Command("git", "rev-parse", "--abbrev-ref", "HEAD")
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	// WaitDelay closes inherited pipes if a spawned git hook keeps them open,
+	// so a stuck git call can never block the UI or test run.
+	cmd := exec.CommandContext(ctx, "git", "rev-parse", "--abbrev-ref", "HEAD")
+	cmd.WaitDelay = 2 * time.Second
 	cmd.Dir = wd
 	out, err := cmd.Output()
-	if err != nil { return "" }
+	if err != nil {
+		return ""
+	}
 	return strings.TrimSpace(string(out))
 }
 
