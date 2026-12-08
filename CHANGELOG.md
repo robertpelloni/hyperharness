@@ -1,3 +1,23 @@
+## [0.5.0-alpha.6] - 2026-12-07
+
+### Fixed
+- **TUI `/reload` indefinite hang** — on Windows, `exec.LookPath` resolves npm-style `.cmd`/`.bat` shims whose child processes inherit the stdout pipe; killing the shim never closes the pipe, so `CombinedOutput()` blocked forever despite a 5s context timeout. Fixed with `cmd.WaitDelay=2s` in `internal/controlplane/detector.go` and a cancelled-ctx early bail in `DetectAll`/`detectTool`.
+- **`getGitBranch` missing timeout** — same hang class; now wrapped in a 3s `CommandContext` with `WaitDelay`.
+- `TestProcessSlashCommandReload` now completes in ~9s (was hanging until test-runner kill).
+
+### Changed
+- **Repository recovery (Protocol #308)**: all 5 stuck submodule rebase states safely resolved with zero progress loss — `litellm` (140 local commits), `amazon-q-developer-cli` (583), `auggie` (128), `llm-cli` (57), `mistral-vibe` (11) all preserved on their branches; `aider` rebase completed onto upstream.
+- Restored 14 tracked deletions under `archive/ts-legacy` (incl. `metamcp.db` database and `hypercode` script) per retention policy.
+- `goose` submodule: skills consolidated to repo root (`.claude/skills`, `.codex/skills`), README conflict resolved keeping both notices.
+- `llamafile` nested submodule pointers advanced (llama.cpp, stable-diffusion.cpp, whisper.cpp).
+- `.pi/tasks` session state now git-tracked per memory-retention policy.
+
+### Documentation
+- `TODO.md`: new Phase 7 (Consolidation & Health) with concrete gap list and known test gaps.
+- `ROADMAP.md`: new Phase 7 (Repository Health & Convergence) recording rebase-recovery protocol and subprocess hardening.
+
+---
+
 ## [0.5.0-alpha.5] - 2026-06-14
 
 ### Added
