@@ -53,13 +53,13 @@
       "id": "5",
       "subject": "Final build, test, push, and status report",
       "description": "Full build, exhaustive test run, commit/push everything, produce consolidated status report with what's broken/running/next",
-      "status": "pending",
+      "status": "in_progress",
       "activeForm": "Finalizing build and reporting",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796689146261,
-      "updatedAt": 1796689146261
+      "updatedAt": 1796720283567
     },
     {
       "id": "6",
@@ -89,13 +89,13 @@
       "id": "8",
       "subject": "Catalog additions + docs governance + release",
       "description": "Update docs/SUBMODULES.md, docs/SUBMODULE_VERSIONS.json, docs/GLOBAL_LIBRARY_INDEX.md, and a landscape inventory doc with the new harnesses (including proprietary ones marked catalog-only). Bump VERSION, update CHANGELOG.md and HANDOFF.md, commit and push.",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "Cataloging and releasing",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796712611466,
-      "updatedAt": 1796719256514
+      "updatedAt": 1796720184327
     }
   ]
 }
