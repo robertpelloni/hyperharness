@@ -1,4 +1,4 @@
-# Deployment Instructions - Borg / HyperHarness v0.5.0-alpha.5
+# Deployment Instructions - Borg / HyperHarness v0.5.0-alpha.6
 
 ## Build Requirements
 - Go >= 1.24
