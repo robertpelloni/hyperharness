@@ -570,6 +570,36 @@ func registerClaudeCodeTools(r *Registry) {
 			return "Project overview: HyperHarness - Go-native CLI harness with 122+ tool surfaces across 25 packages. All tests passing.", nil
 		},
 	})
+
+	// Write - Claude Code's file-write tool (create or overwrite).
+	//
+	// Exact PascalCase name + parameter set (file_path/content) for model
+	// compatibility. Implementation writes bytes directly and creates parent
+	// dirs, mirroring Claude Code's behaviour of being able to create new files.
+	r.Tools = append(r.Tools, Tool{
+		Name:        "Write",
+		Description: "Writes a file to the local filesystem. Overwrites the existing file if there is one at the provided path.",
+		Parameters:  json.RawMessage(`{"type":"object","properties":{"file_path":{"type":"string","description":"The absolute path to the file to write"},"content":{"type":"string","description":"The content to write to the file"}},"required":["file_path","content"]}`),
+		// Execute handles the 'Write' tool execution, mapping parameters to the underlying foundation functionality.
+		Execute: func(args map[string]interface{}) (string, error) {
+			return executeClaudeWrite(args)
+		},
+	})
+
+	// Edit - Claude Code's exact-string file-edit tool.
+	//
+	// Mirrors Claude Code semantics: old_string must be unique unless replace_all
+	// is set; old_string == new_string is rejected; missing old_string errors. This
+	// is the precise textual-replacement model the reference harness exposes.
+	r.Tools = append(r.Tools, Tool{
+		Name:        "Edit",
+		Description: "Performs exact string replacement in a file. Use this instead of the 'Write' tool when you want to make a targeted edit to an existing file.",
+		Parameters:  json.RawMessage(`{"type":"object","properties":{"file_path":{"type":"string","description":"The absolute path to the file to modify"},"old_string":{"type":"string","description":"The text to replace"},"new_string":{"type":"string","description":"The text to replace it with (must be different from old_string)"},"replace_all":{"type":"boolean","description":"Replace all occurrences of old_string (default false)"}},"required":["file_path","old_string","new_string"]}`),
+		// Execute handles the 'Edit' tool execution, mapping parameters to the underlying foundation functionality.
+		Execute: func(args map[string]interface{}) (string, error) {
+			return executeClaudeEdit(args)
+		},
+	})
 }
 
 // executeToolByName is a helper that finds and executes a tool by name in the registry.
@@ -768,6 +798,82 @@ func executeGrepSearch(args map[string]interface{}) (string, error) {
 	}
 	b.WriteString(strings.Join(out, "\n"))
 	return b.String(), nil
+}
+
+// executeClaudeWrite implements Claude Code's 'Write' semantics: create or
+// overwrite a file at an absolute path, creating parent directories as needed.
+// It reports bytes written so the model gets concrete feedback on the action.
+func executeClaudeWrite(args map[string]interface{}) (string, error) {
+	filePath := GetStr(args, "file_path")
+	if filePath == "" {
+		return "", fmt.Errorf("file_path is required")
+	}
+	content := GetStr(args, "content")
+
+	// Create parent dirs so a brand-new file path works (Claude Code does this too).
+	if dir := filepath.Dir(filePath); dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return "", fmt.Errorf("create parent directory: %w", err)
+		}
+	}
+
+	if err := os.WriteFile(filePath, []byte(content), 0o644); err != nil {
+		return "", fmt.Errorf("write file: %w", err)
+	}
+	return fmt.Sprintf("Wrote %d bytes to %s", len(content), filePath), nil
+}
+
+// executeClaudeEdit implements Claude Code's 'Edit' semantics precisely:
+//   - old_string must appear in the file (else error)
+//   - old_string must be unique unless replace_all is set
+//   - old_string identical to new_string is rejected (no-op guard)
+//
+// It never silently does nothing: every failure returns a distinct error so the
+// model can correct its call rather than assume the edit landed.
+func executeClaudeEdit(args map[string]interface{}) (string, error) {
+	filePath := GetStr(args, "file_path")
+	if filePath == "" {
+		return "", fmt.Errorf("file_path is required")
+	}
+	oldStr := GetStr(args, "old_string")
+	newStr := GetStr(args, "new_string")
+	replaceAll := GetBool(args, "replace_all")
+
+	if oldStr == newStr {
+		return "", fmt.Errorf("old_string and new_string are identical; no edit would occur")
+	}
+	if oldStr == "" {
+		return "", fmt.Errorf("old_string is required")
+	}
+
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return "", fmt.Errorf("read file: %w", err)
+	}
+	content := string(data)
+
+	occurrences := strings.Count(content, oldStr)
+	if occurrences == 0 {
+		return "", fmt.Errorf("old_string not found in %s", filePath)
+	}
+	if occurrences > 1 && !replaceAll {
+		return "", fmt.Errorf("old_string occurs %d times in %s; provide more context to make it unique or set replace_all", occurrences, filePath)
+	}
+
+	var updated string
+	var count int
+	if replaceAll {
+		updated = strings.ReplaceAll(content, oldStr, newStr)
+		count = occurrences
+	} else {
+		updated = strings.Replace(content, oldStr, newStr, 1)
+		count = 1
+	}
+
+	if err := os.WriteFile(filePath, []byte(updated), 0o644); err != nil {
+		return "", fmt.Errorf("write file: %w", err)
+	}
+	return fmt.Sprintf("Applied %d replacement(s) to %s", count, filePath), nil
 }
 
 // collectGrepFiles resolves the search root to a concrete file list, applying
