@@ -480,6 +480,24 @@ func registerClaudeCodeTools(r *Registry) {
 		},
 	})
 
+	// Read - Claude Code's file-read tool (line-numbered, offset/limit).
+	//
+	// The auto-generated 'Read' stub in generated_tools.go returns "not fully wired
+	// yet", which is useless to a model. This registers the real implementation
+	// earlier in the registry (registerClaudeCodeTools runs before the generated
+	// stubs), so Find() resolves to this working one. Exact Claude Code schema:
+	// file_path (required), offset, limit. Output uses 'cat -n' style line numbers,
+	// matching the reference harness so model muscle-memory maps 1:1.
+	r.Tools = append(r.Tools, Tool{
+		Name:        "Read",
+		Description: "Reads a file from the local filesystem. Returns the file content with line numbers (cat -n style). By default reads up to 2000 lines; use offset/limit to page through larger files.",
+		Parameters:  json.RawMessage(`{"type":"object","properties":{"file_path":{"type":"string","description":"The absolute path to the file to read"},"offset":{"type":"number","description":"The line number to start reading from (1-based). Only provide if the file is too large to read at once."},"limit":{"type":"number","description":"The number of lines to read. Only provide if the file is too large to read at once."}},"required":["file_path"]}`),
+		// Execute handles the 'Read' tool execution, mapping parameters to the underlying foundation functionality.
+		Execute: func(args map[string]interface{}) (string, error) {
+			return executeClaudeRead(args)
+		},
+	})
+
 	// Grep - Claude Code's content-search tool (ripgrep-backed).
 	//
 	// WHY this shape: models trained on Claude Code expect the exact PascalCase
@@ -610,6 +628,66 @@ func (r *Registry) executeToolByName(name string, args map[string]interface{}) (
 		return "", fmt.Errorf("tool not found: \n\n%s", name)
 	}
 	return tool.Execute(args)
+}
+
+// executeClaudeRead implements Claude Code's 'Read' semantics: line-numbered
+// output (cat -n style) with optional offset/limit paging. Large files are
+// bounded to 2000 lines by default so a read never floods the model's context.
+func executeClaudeRead(args map[string]interface{}) (string, error) {
+	filePath := GetStr(args, "file_path")
+	if filePath == "" {
+		return "", fmt.Errorf("file_path is required")
+	}
+
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return "", fmt.Errorf("read file: %w", err)
+	}
+	lines := strings.Split(string(data), "\n")
+	// A trailing newline yields one empty trailing element; drop it so the line
+	// count reflects real lines rather than a phantom extra row.
+	if len(lines) > 0 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	total := len(lines)
+
+	start := 1 // 1-based first line to show
+	if off := GetInt(args, "offset"); off > 1 {
+		start = off
+	}
+	if start > total {
+		return fmt.Sprintf("File has %d lines; offset %d is past the end.", total, start), nil
+	}
+
+	const defaultLimit = 2000
+	limit := GetInt(args, "limit")
+	if limit <= 0 {
+		limit = defaultLimit
+	}
+
+	end := start + limit - 1 // 1-based last line to show
+	if end > total {
+		end = total
+	}
+
+	// Width of the widest line number keeps the gutter aligned (cat -n style).
+	width := len(fmt.Sprintf("%d", end))
+	if width < 2 {
+		width = 2
+	}
+
+	var b strings.Builder
+	for ln := start; ln <= end; ln++ {
+		fmt.Fprintf(&b, "%*d\t%s", width, ln, lines[ln-1])
+		if ln < end {
+			b.WriteByte('\n')
+		}
+	}
+
+	if end < total {
+		fmt.Fprintf(&b, "\n\n(File has %d lines; showing %d-%d. Use offset/limit to read more.)", total, start, end)
+	}
+	return b.String(), nil
 }
 
 // executeGrepSearch implements the Claude Code 'Grep' semantics natively:
