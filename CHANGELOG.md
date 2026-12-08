@@ -1,3 +1,24 @@
+## [0.5.0-alpha.7] - 2026-06-14
+
+### Added
+
+- **LLM harness & interface reference collection** — 18 new open-source harness submodules vendored (repo total 34 → 52) for tool-parity study and orchestration reference:
+  - **Meta-harnesses/orchestrators:** `paseo` (getpaseo/paseo, Apache-2.0), `orca` (stablyai/orca, MIT, 164k★ agent IDE), `maestro` (RunMaestro/Maestro, AGPL-3.0), `zcode` (zai-org/ZCode), `claude-squad` (smtg-ai/claude-squad, AGPL-3.0), `container-use` (dagger/container-use, Apache-2.0), `vibe-kanban` (BloopAI/vibe-kanban, Apache-2.0).
+  - **CLI/TUI agents:** `codex` (openai/codex, Apache-2.0), `cline` (cline/cline, Apache-2.0), `openhands` (All-Hands-AI/OpenHands, MIT), `codewhale` (codewhale-hq/CodeWhale, MIT).
+  - **Desktop/GUI clients:** `cherry-studio` (AGPL-3.0), `jan` (Apache-2.0), `anything-llm` (MIT), `librechat` (MIT), `lobe-chat` (Apache-2.0), `chatbox`, `open-webui` (custom BSD-like).
+
+### Documentation
+
+- **`docs/LLM_HARNESS_LANDSCAPE.md`** — canonical inventory of major+minor open-source LLM harnesses (CLI/TUI/desktop/GUI) and meta-harnesses, with repo, license, category, and tool-parity relevance. Includes catalog-only entries for proprietary products (Claude Code/Desktop, ChatGPT Desktop, Google Antigravity, Cursor CLI, Conductor, cmux, Amp) that cannot be vendored.
+- `docs/SUBMODULE_VERSIONS.json` regenerated for all 52 submodules (38 CLI/TUI, 7 Desktop/GUI, 7 Meta-harness) with real SHAs.
+- `docs/SUBMODULES.md`: new §6 documenting the harness reference collection by category.
+
+### Notes
+
+- Two interrupted clones (orca, codewhale) recovered mid-flight: completed checkout via `reset --hard HEAD` + manual gitlink/.gitmodules registration. Stale `index.lock` files cleared only after confirming the holding PID was gone. Other repos' in-flight git operations (stonerock/Chamber.Law rebase, AngelAgent fetch) left untouched.
+
+---
+
 ## [0.5.0-alpha.6] - 2026-12-07
 
 ### Fixed

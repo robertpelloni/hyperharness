@@ -55,3 +55,37 @@ Utilities for personal knowledge management and AI skill sets.
 
 ---
 *Note: This document is automatically synchronized during v1.6.3+ stabilization passes.*
+
+## 6. LLM Harness Reference Collection (added 2026-06-14)
+
+Full inventory: `docs/LLM_HARNESS_LANDSCAPE.md`. All open-source entries below are vendored as git submodules at the repo root; proprietary products are catalog-only (documented in the landscape doc, not vendored).
+
+### 6a. Meta-harnesses / orchestrators (launch & supervise other agents)
+| Path | Repo | License | Notes |
+| :--- | :--- | :--- | :--- |
+| `paseo/` | getpaseo/paseo | Apache-2.0 | Parallel agents in worktrees; desktop/mobile/web/CLI; E2E relay. |
+| `orca/` | stablyai/orca | MIT | Agent IDE (164k★); Bots from Slack/Linear/GitHub; worktrees. |
+| `maestro/` | RunMaestro/Maestro | AGPL-3.0 | Auto Run + playbooks; group chat; mobile remote. |
+| `zcode/` | zai-org/ZCode | — | Z.ai agentic dev env (GLM); needs TUI-bearing `zcode` CLI. |
+| `claude-squad/` | smtg-ai/claude-squad | AGPL-3.0 | tmux + git worktrees per agent. |
+| `container-use/` | dagger/container-use | Apache-2.0 | Container + branch per agent. |
+| `vibe-kanban/` | BloopAI/vibe-kanban | Apache-2.0 | Kanban task board; 10+ agents; community-maintained. |
+
+### 6b. CLI / TUI agent harnesses
+| Path | Repo | License |
+| :--- | :--- | :--- |
+| `codex/` | openai/codex | Apache-2.0 |
+| `cline/` | cline/cline | Apache-2.0 |
+| `openhands/` | All-Hands-AI/OpenHands | MIT |
+| `codewhale/` | codewhale-hq/CodeWhale | MIT |
+
+### 6c. Desktop / GUI interfaces
+| Path | Repo | License |
+| :--- | :--- | :--- |
+| `cherry-studio/` | CherryHQ/cherry-studio | AGPL-3.0 |
+| `jan/` | janhq/jan | Apache-2.0 |
+| `anything-llm/` | Mintplex-Labs/anything-llm | MIT |
+| `librechat/` | danny-avila/LibreChat | MIT |
+| `lobe-chat/` | lobehub/lobe-chat | Apache-2.0 |
+| `chatbox/` | ChatboxAI/chatbox | — |
+| `open-webui/` | open-webui/open-webui | Custom (BSD-like + branding) |

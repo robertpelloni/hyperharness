@@ -1,5 +1,5 @@
 {
-  "nextId": 6,
+  "nextId": 9,
   "tasks": [
     {
       "id": "1",
@@ -60,6 +60,42 @@
       "blockedBy": [],
       "createdAt": 1796689146261,
       "updatedAt": 1796689146261
+    },
+    {
+      "id": "6",
+      "subject": "Research full open-source LLM harness landscape",
+      "description": "Web-research and inventory all major + minor open-source LLM harnesses / CLI / TUI / desktop / GUI interfaces and meta-harnesses (codex, paseo, orca, maestro, zcode, antigravity, chatgpt desktop, claude code, claude desktop, etc). Capture repo URL, language, license, category (CLI/TUI agent, desktop/GUI, meta-harness/orchestrator), and OSS status. Cross-check against the 34 already-vendored submodules to avoid duplicates.",
+      "status": "completed",
+      "activeForm": "Researching LLM harness landscape",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796712610939,
+      "updatedAt": 1796712830885
+    },
+    {
+      "id": "7",
+      "subject": "Vendor new open-source harness submodules",
+      "description": "Add missing open-source harness CLIs/TUIs as git submodules under the hyperharness repo, matching existing submodule conventions. Skip proprietary/non-clonable ones (catalog-only). Shallow clone where sensible. Verify each submodule URL resolves before/after adding.",
+      "status": "completed",
+      "activeForm": "Adding harness submodules",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796712611170,
+      "updatedAt": 1796719256241
+    },
+    {
+      "id": "8",
+      "subject": "Catalog additions + docs governance + release",
+      "description": "Update docs/SUBMODULES.md, docs/SUBMODULE_VERSIONS.json, docs/GLOBAL_LIBRARY_INDEX.md, and a landscape inventory doc with the new harnesses (including proprietary ones marked catalog-only). Bump VERSION, update CHANGELOG.md and HANDOFF.md, commit and push.",
+      "status": "in_progress",
+      "activeForm": "Cataloging and releasing",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796712611466,
+      "updatedAt": 1796719256514
     }
   ]
 }

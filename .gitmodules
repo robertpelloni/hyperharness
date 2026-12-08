@@ -101,3 +101,59 @@
 [submodule "archive/OmniRoute"]
     path = archive/OmniRoute
     url = https://github.com/robertpelloni/OmniRoute
+[submodule "paseo"]
+	path = paseo
+	url = https://github.com/getpaseo/paseo
+[submodule "codex"]
+	path = codex
+	url = https://github.com/openai/codex
+[submodule "orca"]
+	url = https://github.com/stablyai/orca
+	path = orca
+	branch = main
+[submodule "maestro"]
+	path = maestro
+	url = https://github.com/RunMaestro/Maestro
+[submodule "zcode"]
+	path = zcode
+	url = https://github.com/zai-org/ZCode
+[submodule "codewhale"]
+	url = https://github.com/codewhale-hq/CodeWhale
+	path = codewhale
+	branch = main
+[submodule "cline"]
+	path = cline
+	url = https://github.com/cline/cline
+[submodule "openhands"]
+	path = openhands
+	url = https://github.com/All-Hands-AI/OpenHands
+[submodule "cherry-studio"]
+	path = cherry-studio
+	url = https://github.com/CherryHQ/cherry-studio
+[submodule "jan"]
+	path = jan
+	url = https://github.com/janhq/jan
+[submodule "anything-llm"]
+	path = anything-llm
+	url = https://github.com/Mintplex-Labs/anything-llm
+[submodule "librechat"]
+	path = librechat
+	url = https://github.com/danny-avila/LibreChat
+[submodule "lobe-chat"]
+	path = lobe-chat
+	url = https://github.com/lobehub/lobe-chat
+[submodule "chatbox"]
+	path = chatbox
+	url = https://github.com/ChatboxAI/chatbox
+[submodule "open-webui"]
+	path = open-webui
+	url = https://github.com/open-webui/open-webui
+[submodule "claude-squad"]
+	path = claude-squad
+	url = https://github.com/smtg-ai/claude-squad
+[submodule "container-use"]
+	path = container-use
+	url = https://github.com/dagger/container-use
+[submodule "vibe-kanban"]
+	path = vibe-kanban
+	url = https://github.com/BloopAI/vibe-kanban
