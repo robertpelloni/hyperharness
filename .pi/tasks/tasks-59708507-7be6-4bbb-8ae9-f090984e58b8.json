@@ -5,49 +5,49 @@
       "id": "1",
       "subject": "Repo sync: remotes, fetch, branch merge, submodules",
       "description": "Fix borg-upstream remote issue, fetch all, sync upstream, merge all feature branches into main, update submodules recursively",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "Syncing repository and merging branches",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796689146191,
-      "updatedAt": 1796689176183
+      "updatedAt": 1796691567317
     },
     {
       "id": "2",
       "subject": "Re-analysis: gap detection, ROADMAP.md and TODO.md updates",
       "description": "Audit codebase for gaps between vision and implementation, update ROADMAP.md and TODO.md with findings",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "Analyzing codebase gaps",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796689146205,
-      "updatedAt": 1796689146205
+      "updatedAt": 1796693173289
     },
     {
       "id": "3",
       "subject": "Documentation governance: VISION, MEMORY, DEPLOY, IDEAS, CHANGELOG, HANDOFF",
       "description": "Update all core documentation files to match reality, version governance from single source",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "Updating core documentation",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796689146226,
-      "updatedAt": 1796689146226
+      "updatedAt": 1796693533025
     },
     {
       "id": "4",
       "subject": "Edge CDP :9222 audit + Muse.ai coordination",
       "description": "Query Edge CDP endpoint, enumerate tabs, attach telemetry listeners, coordinate with Muse.ai side chat for dual-agent E2E audit if available",
-      "status": "pending",
+      "status": "in_progress",
       "activeForm": "Running Edge CDP audit",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1796689146244,
-      "updatedAt": 1796689146244
+      "updatedAt": 1796693533226
     },
     {
       "id": "5",
