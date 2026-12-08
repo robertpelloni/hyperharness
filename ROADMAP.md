@@ -75,3 +75,40 @@
 - [ ] Streaming unit-test coverage for all provider `StreamChat` implementations
 - [ ] Full parity audit: hyperharness TUI vs pi-mono reference (snapshot tests)
 - [ ] Production deployment pipeline (systemd + dashboard sync)
+
+## Phase 8: Unified Multi-Surface Harness — CLI + TUI + GUI + Meta (GOAL 🎯)
+> Full architecture: `docs/UNIFIED_HARNESS_ARCHITECTURE.md`. This is the standing
+> north-star: one harness absorbing the best of Tabby/Hyper/Warp/Ghostty/Kitty/Wave
+> terminals + Hermes/AngelAgent orchestration, federating every harness's sessions,
+> tightly bound to HyperNexus, with a Rust core + Go control plane.
+- [ ] Surface convergence: single core serving CLI, TUI, GUI, and meta-harness (one logic, many thin clients)
+- [ ] GUI surface (webview over core): tabs, split panes, drag-drop blocks, rich diffs
+- [ ] Meta-harness surface: drive other harnesses (Claude, Crush, Codex, Gemini, Aider) as workers
+- [ ] HyperNexus as single substrate: memory + tools + MCP + billing for all surfaces
+
+## Phase 9: Rust Core for Critical/Hot Components (GOAL 🦀)
+> Right language per job: Rust for memory/thread-sensitive hot paths (no GC jitter,
+> tight OS/resource handling); Go for loose, concurrent, process/network-heavy services.
+- [ ] `hh-pty` — PTY spawn/IO + terminal emulation + GPU renderer (Vulkan/Metal/WGPU)
+- [ ] `hh-net` — low-level networking: sockets, TLS, WebSocket, stream framing
+- [ ] `hh-sched` — work-stealing execution kernel with cancellation + priority
+- [ ] `hh-store` — hot-path storage: vector index, FTS5, cache, WAL (Rust), feeding HyperNexus L2 as durable truth
+- [ ] `hh-crypto` — secret sealing / key handling (constant-time, memory-safe)
+- [ ] `hh-term-proto` — Kitty graphics / Sixel / OSC encode+decode
+- [ ] Narrow versioned IPC boundary: Go = control plane + loose services; Rust = hot/resource-critical path
+
+## Phase 10: Terminal Engine — Absorb Tabby/Hyper/Warp/Ghostty/Kitty/Wave (GOAL 🖥️)
+- [ ] Ghostty/Kitty: GPU cell rendering, Kitty graphics, Sixel, ligatures, wide-char/emoji, low input latency
+- [ ] Warp: blocks (command+output as first-class objects), command palette, AI command synthesis, workflows
+- [ ] Wave: block/pane model, remote context blocks, web-native embedding
+- [ ] Tabby: GPU core, split panes, profile system, SSH connection management
+- [ ] Hyper: JS/TS plugin surface, themes, session restore, clean tab UX
+- [ ] One renderer + one scrollback model shared across CLI/TUI/GUI
+
+## Phase 11: Universal Session Federation (GOAL 🌐)
+> Manage every tool's sessions better than that tool does.
+- [ ] Universal import: detect + parse session/history formats of every harness into one normalized session model
+- [ ] Unified session model: DAG of turns, tool calls, edits, subagent spawns, terminal blocks
+- [ ] Cross-tool continuity: resume a session as any compatible harness; move work CLI↔TUI↔GUI↔meta
+- [ ] Cross-tool recall: every session embedded + searchable in HyperNexus L2 (semantic + keyword)
+- [ ] Live capture: terminal blocks + agent turns stream into the session model in real time

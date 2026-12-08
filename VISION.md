@@ -81,3 +81,14 @@ borg is transitioning toward a robust, small family of focused binaries rather t
 3. **Visible systems**: Everything—from LLM reasoning to MCP network traffic—must be inspectable.
 4. **Interoperability over reinvention**: Wrap, adapt, and assimilate existing excellent tools (like ripgrep, SQLite, LanceDB) instead of rewriting them poorly.
 5. **Continuity over novelty**: Focus heavily on state recovery, crash resilience, and session persistence.
+
+## The unified harness (2026 north-star)
+
+The next leap beyond the control plane: **one harness** that absorbs the best of every terminal emulator and agent framework and runs on every surface. Full architecture in `docs/UNIFIED_HARNESS_ARCHITECTURE.md`.
+
+- **Every surface**: CLI + TUI + GUI + a meta-harness that drives other harnesses as workers — one core, one session store, many thin clients.
+- **The best terminals**: an embedded, GPU-accelerated terminal engine taking the best of Tabby, Hyper, Warp (blocks/palette), Ghostty, Kitty (graphics/Sixel), and Wave (block/pane model) — faster and more capable than any alone.
+- **The best orchestration**: Hermes and AngelAgent agent-loop ideas unified with our swarm/council into one control plane.
+- **Universal session federation**: manage *every* tool's sessions better than that tool does — import, search, resume, and move sessions across all harnesses and surfaces.
+- **Tightly knit with HyperNexus**: best memory, best native tools, best MCP, best terminals, all routed through the HyperNexus control plane as the single substrate.
+- **Right language per job**: **Rust** for critical hot paths (terminal rendering, low-level networking, scheduling, storage, crypto — memory-safe, multithreaded, no GC jitter, tight OS/resource handling); **Go** for loose, concurrent, process- and network-heavy services (goroutine "virtual threads", orchestration, MCP bridge, daemons). Rust owns everything hot or resource-critical; Go owns everything loose and concurrent; a narrow versioned IPC joins them.
