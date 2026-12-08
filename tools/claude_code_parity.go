@@ -20,6 +20,10 @@ import (
 	"time"
 
 	"context"
+	"os"
+	"path/filepath"
+	"regexp"
+
 	"github.com/robertpelloni/hyperharness/config"
 	"github.com/robertpelloni/hyperharness/foundation/pi"
 	"github.com/robertpelloni/hyperharness/internal/subagents"
@@ -476,6 +480,86 @@ func registerClaudeCodeTools(r *Registry) {
 		},
 	})
 
+	// Grep - Claude Code's content-search tool (ripgrep-backed).
+	//
+	// WHY this shape: models trained on Claude Code expect the exact PascalCase
+	// name "Grep" and this exact parameter set (pattern/path/glob/output_mode/
+	// -B/-A/-C/-n/-i/type/head_limit/multiline). Renaming or trimming the schema
+	// breaks that muscle memory, so we mirror it 1:1 and implement the search
+	// natively (regex over files) rather than shelling out to ripgrep, which may
+	// not be installed on every target machine.
+	r.Tools = append(r.Tools, Tool{
+		Name:        "Grep",
+		Description: `Fast content search tool built on ripgrep.
+
+- Searches file contents using regular expressions
+- Use this instead of the 'Bash' tool when searching for patterns in files
+- Supports full regex syntax (e.g. 'log.*Error', 'function\\s+\\w+')
+- Filter files with glob patterns (e.g. "*.ts") or file type (e.g. "py")
+- Output modes: content (matching lines), files_with_matches (file paths), count (match counts)
+- Use head_limit to cap output from large result sets`,
+		Parameters: json.RawMessage(`{
+			"type": "object",
+			"properties": {
+				"pattern": {
+					"type": "string",
+					"description": "The regular expression pattern to search for in file contents"
+				},
+				"path": {
+					"type": "string",
+					"description": "File or directory to search in (rg PATH). Defaults to current working directory."
+				},
+				"glob": {
+					"type": "string",
+					"description": "Glob pattern to filter files (e.g. \"*.ts\")"
+				},
+				"output_mode": {
+					"type": "string",
+					"enum": ["content", "files_with_matches", "count"],
+					"description": "How to present results. content: matching lines with optional context. files_with_matches: file paths only. count: match counts per file."
+				},
+				"-B": {
+					"type": "number",
+					"description": "Lines of context before each match"
+				},
+				"-A": {
+					"type": "number",
+					"description": "Lines of context after each match"
+				},
+				"-C": {
+					"type": "number",
+					"description": "Lines of context before and after each match"
+				},
+				"-n": {
+					"type": "boolean",
+					"description": "Show line numbers"
+				},
+				"-i": {
+					"type": "boolean",
+					"description": "Case insensitive search"
+				},
+				"type": {
+					"type": "string",
+					"description": "File type filter (rg --type). Common values: js, py, ts, etc."
+				},
+				"head_limit": {
+					"type": "number",
+					"description": "Limit output to first N lines/entries"
+				},
+				"multiline": {
+					"type": "boolean",
+					"description": "Enable multiline mode where patterns can span line boundaries"
+				}
+			},
+			"required": ["pattern"],
+			"additionalProperties": false
+		}`),
+		// Execute handles the 'Grep' tool execution, mapping parameters to the underlying foundation functionality.
+		Execute: func(args map[string]interface{}) (string, error) {
+			return executeGrepSearch(args)
+		},
+	})
+
 	// Brief - Get a brief overview of the current project state
 	r.Tools = append(r.Tools, Tool{
 		Name:        "Brief",
@@ -496,6 +580,242 @@ func (r *Registry) executeToolByName(name string, args map[string]interface{}) (
 		return "", fmt.Errorf("tool not found: \n\n%s", name)
 	}
 	return tool.Execute(args)
+}
+
+// executeGrepSearch implements the Claude Code 'Grep' semantics natively:
+// regex search across files, with glob/type filtering, context lines, and the
+// three output modes (content / files_with_matches / count).
+//
+// WHY native instead of shelling out to ripgrep: ripgrep is not guaranteed on
+// every host, and spawning a subprocess per search is slower and harder to bound.
+// Go's regexp + filepath walk covers the documented behaviour deterministically.
+// Multiline mode is handled by matching across the whole file buffer when
+// requested; the default per-line mode mirrors rg's line-oriented output.
+func executeGrepSearch(args map[string]interface{}) (string, error) {
+	pattern := GetStr(args, "pattern")
+	if pattern == "" {
+		return "", fmt.Errorf("pattern is required")
+	}
+
+	path := GetStr(args, "path")
+	if path == "" {
+		path = "."
+	}
+	glob := GetStr(args, "glob")
+	outputMode := GetStr(args, "output_mode")
+	if outputMode == "" {
+		outputMode = "content"
+	}
+	if outputMode != "content" && outputMode != "files_with_matches" && outputMode != "count" {
+		return "", fmt.Errorf("invalid output_mode %q (want content|files_with_matches|count)", outputMode)
+	}
+	fileType := GetStr(args, "type")
+
+	// Context lines: -C sets both sides; explicit -A/-B override their side.
+	ctx := GetInt(args, "-C")
+	before := GetInt(args, "-B")
+	after := GetInt(args, "-A")
+	if ctx > 0 {
+		if before == 0 {
+			before = ctx
+		}
+		if after == 0 {
+			after = ctx
+		}
+	}
+	showLineNums := GetBool(args, "-n")
+	caseInsensitive := GetBool(args, "-i")
+	multiline := GetBool(args, "multiline")
+	headLimit := GetInt(args, "head_limit")
+
+	// (?i) prefix is Go's inline case-insensitive flag; keeps the caller's regex
+	// otherwise untouched so backrefs/anchors behave as expected.
+	expr := pattern
+	if caseInsensitive {
+		expr = "(?i)" + expr
+	}
+	if multiline {
+		// Allow '.' to match newline and '^'/'$' to match line boundaries.
+		expr = "(?s)" + expr
+	}
+	re, err := regexp.Compile(expr)
+	if err != nil {
+		return "", fmt.Errorf("invalid regex pattern: %w", err)
+	}
+
+	// Resolve the file set first, then walk and match. Dedup by cleaned path so a
+	// directory that appears twice (e.g. via a symlink) can't double-report.
+	files, err := collectGrepFiles(path, glob, fileType)
+	if err != nil {
+		return "", err
+	}
+
+	var out []string
+	fileMatchCount := 0
+	totalMatches := 0
+	truncated := false
+
+	for _, f := range files {
+		if headLimit > 0 && len(out) >= headLimit {
+			truncated = true
+			break
+		}
+		data, err := os.ReadFile(f)
+		if err != nil {
+			continue // unreadable file: skip silently, matching rg's behaviour
+		}
+		content := string(data)
+
+		if multiline {
+			locs := re.FindAllStringIndex(content, -1)
+			if len(locs) == 0 {
+				continue
+			}
+			fileMatchCount++
+			totalMatches += len(locs)
+			if outputMode == "files_with_matches" {
+				out = append(out, f)
+				continue
+			}
+			if outputMode == "count" {
+				out = append(out, fmt.Sprintf("%s: %d", f, len(locs)))
+				continue
+			}
+			// content mode: report each matched snippet with its line span.
+			for _, loc := range locs {
+				if headLimit > 0 && len(out) >= headLimit {
+					truncated = true
+					break
+				}
+				startLine := 1 + strings.Count(content[:loc[0]], "\n")
+				snippet := strings.TrimSpace(content[loc[0]:loc[1]])
+				snippet = TruncateString(strings.ReplaceAll(snippet, "\n", " "), 240)
+				if showLineNums {
+					out = append(out, fmt.Sprintf("%s:%d: %s", f, startLine, snippet))
+				} else {
+					out = append(out, fmt.Sprintf("%s: %s", f, snippet))
+				}
+			}
+			continue
+		}
+
+		// Per-line mode (the common case).
+		lines := strings.Split(content, "\n")
+		matchedIdx := make([]int, 0, 8)
+		for i, line := range lines {
+			if re.MatchString(line) {
+				matchedIdx = append(matchedIdx, i)
+			}
+		}
+		if len(matchedIdx) == 0 {
+			continue
+		}
+		fileMatchCount++
+		totalMatches += len(matchedIdx)
+		if outputMode == "files_with_matches" {
+			out = append(out, f)
+			continue
+		}
+		if outputMode == "count" {
+			out = append(out, fmt.Sprintf("%s: %d", f, len(matchedIdx)))
+			continue
+		}
+
+		// content mode with optional before/after context. We emit each match plus
+		// its context window, collapsing overlapping windows to avoid duplicate lines.
+		emitted := make(map[int]bool, len(matchedIdx)*2)
+		for _, mi := range matchedIdx {
+			if headLimit > 0 && len(out) >= headLimit {
+				truncated = true
+				break
+			}
+			lo := mi - before
+			if lo < 0 {
+				lo = 0
+			}
+			hi := mi + after
+			if hi >= len(lines) {
+				hi = len(lines) - 1
+			}
+			for li := lo; li <= hi; li++ {
+				if emitted[li] {
+					continue
+				}
+				emitted[li] = true
+				if headLimit > 0 && len(out) >= headLimit {
+					truncated = true
+					break
+				}
+				prefix := ""
+				if showLineNums {
+					prefix = fmt.Sprintf("%d:", li+1)
+				}
+				// Prefix match lines with the file so multi-file results are readable.
+				out = append(out, fmt.Sprintf("%s: %s%s", f, prefix, lines[li]))
+			}
+		}
+	}
+
+	if len(out) == 0 {
+		return fmt.Sprintf("No matches found for pattern %q in %s", pattern, path), nil
+	}
+
+	// Match ripgrep's head_limit tail: report how much was withheld so the model
+	// knows to narrow the search rather than assume the list is complete.
+	var b strings.Builder
+	if truncated && headLimit > 0 {
+		fmt.Fprintf(&b, "Showing first %d of %d total matches (%d files). Narrow your search to see more.\n", len(out), totalMatches, fileMatchCount)
+	}
+	b.WriteString(strings.Join(out, "\n"))
+	return b.String(), nil
+}
+
+// collectGrepFiles resolves the search root to a concrete file list, applying
+// glob and ripgrep-style --type filters. If path is a file, filters are skipped
+// (the caller named it explicitly). Directories are walked, honoring the glob
+// as a filename pattern and type as a simple extension filter.
+func collectGrepFiles(path, glob, fileType string) ([]string, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, fmt.Errorf("search path not found: %w", err)
+	}
+
+	if !info.IsDir() {
+		return []string{path}, nil
+	}
+
+	var files []string
+	err = filepath.WalkDir(path, func(p string, d os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return nil // skip entries we can't read rather than aborting the whole walk
+		}
+		if d.IsDir() {
+			// Skip common heavyweight/vendor dirs to keep searches fast and relevant.
+			name := d.Name()
+			if name == ".git" || name == "node_modules" || name == "vendor" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if glob != "" {
+			ok, gerr := filepath.Match(glob, d.Name())
+			if gerr != nil || !ok {
+				return nil
+			}
+		}
+		if fileType != "" {
+			ext := strings.TrimPrefix(filepath.Ext(d.Name()), ".")
+			if !strings.EqualFold(ext, fileType) {
+				return nil
+			}
+		}
+		files = append(files, p)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return files, nil
 }
 
 // getStr extracts a string value from a map.

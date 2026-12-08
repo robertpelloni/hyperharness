@@ -70,3 +70,8 @@ target/
 # Test-produced SQLite artifacts (build/test byproducts, not documentation)
 .test_vector_rag.db
 *_test.db
+
+# Go test SOURCE files must always be tracked (only compiled test binaries and
+# scratch artifacts are ignored above). The `tools/*test*` rule was too broad and
+# silently dropped *_test.go source from version control.
+!tools/*_test.go
