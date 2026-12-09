@@ -68,6 +68,16 @@ type coverageResponse struct {
 	Covered  int         `json:"covered"`
 }
 
+// navResponse is the dashboard navigation state for one surface: what the
+// sidebar renders under the current mode, plus what the enhanced flip reveals.
+type navResponse struct {
+	Surface Surface   `json:"surface"`
+	Mode    Mode      `json:"mode"`
+	Visible []NavItem `json:"visible"`
+	Hidden  []NavItem `json:"hidden"`
+	All     []NavItem `json:"all"`
+}
+
 // ServeHTTP routes requests by path. It intentionally uses a compact path
 // switch (no third-party router) so the surface has no dependency weight.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -98,6 +108,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.routeState(w, r, surface)
 	case parts[1] == "mode":
 		h.routeMode(w, r, surface)
+	case parts[1] == "nav":
+		h.routeNav(w, r, surface)
 	case parts[1] == "variant":
 		h.routeVariant(w, r, surface)
 	case parts[1] == "coverage":
@@ -143,6 +155,24 @@ func (h *Handler) routeMode(w http.ResponseWriter, r *http.Request, s Surface) {
 		Visible:  h.Engine.Visible(s),
 		Hidden:   h.Engine.Hidden(s),
 		Coverage: h.Engine.Coverage(s, h.Catalog),
+	})
+}
+
+// routeNav serves the dashboard navigation state for one surface: the routes
+// the sidebar renders under the current mode, plus the set the enhanced flip
+// reveals. This is the source of truth the apps/web sidebar reads so route
+// visibility and ordering re-render when the parity switch flips.
+func (h *Handler) routeNav(w http.ResponseWriter, r *http.Request, s Surface) {
+	if r.Method != http.MethodGet {
+		writeErr(w, http.StatusMethodNotAllowed, "GET only")
+		return
+	}
+	writeJSON(w, http.StatusOK, navResponse{
+		Surface: s,
+		Mode:    h.Engine.Mode(s),
+		Visible: h.Engine.Nav(s),
+		Hidden:  h.Engine.NavHidden(s),
+		All:     h.Engine.NavItems(s),
 	})
 }
 

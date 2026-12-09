@@ -205,6 +205,7 @@ type Engine struct {
 	mu         sync.RWMutex
 	modes      map[Surface]Mode
 	capability map[Surface]map[string]Capability
+	nav        map[Surface]map[string]NavItem
 	variants   map[string]Variant
 	metrics    map[string]VariantMetrics
 	custom     map[Surface]string // surface -> active custom variant name
@@ -216,6 +217,7 @@ func NewEngine() *Engine {
 	return &Engine{
 		modes:      map[Surface]Mode{},
 		capability: map[Surface]map[string]Capability{},
+		nav:        map[Surface]map[string]NavItem{},
 		variants:   map[string]Variant{},
 		metrics:    map[string]VariantMetrics{},
 		custom:     map[Surface]string{},

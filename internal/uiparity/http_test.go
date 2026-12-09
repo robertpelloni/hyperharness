@@ -210,3 +210,52 @@ func TestHTTPBadSurfaceAndRoute(t *testing.T) {
 		t.Errorf("wrong method status = %d, want 405", rec.Code)
 	}
 }
+
+// TestHTTPNavReflectsModeFlip drives the endpoint the apps/web sidebar reads:
+// GET /uiparity/web/nav returns parity-only routes by default, and after
+// POST /uiparity/web/mode {"mode":"enhanced"} the same nav call reveals the
+// distinctive routes — the re-render the parity switch depends on.
+func TestHTTPNavReflectsModeFlip(t *testing.T) {
+	e := NewEngine()
+	if err := SeedStandardSurface(e); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := SeedDashboardNav(e); err != nil {
+		t.Fatalf("seed nav: %v", err)
+	}
+	h := NewHandler(e, nil)
+
+	// Default (parity): council is not in visible nav.
+	_, body := doJSON(t, h, http.MethodGet, "/uiparity/web/nav", "")
+	if body["mode"] != string(ModeParity) {
+		t.Fatalf("nav mode = %v, want parity", body["mode"])
+	}
+	vis, _ := json.Marshal(body["visible"])
+	if strings.Contains(string(vis), "route.council") {
+		t.Errorf("parity nav leaked unique route: %s", vis)
+	}
+	hid, _ := json.Marshal(body["hidden"])
+	if !strings.Contains(string(hid), "route.council") {
+		t.Errorf("parity nav should preserve council as hidden: %s", hid)
+	}
+
+	// Flip to enhanced.
+	if rec, _ := doJSON(t, h, http.MethodPost, "/uiparity/web/mode", `{"mode":"enhanced"}`); rec.Code != http.StatusOK {
+		t.Fatalf("mode flip status = %d, want 200", rec.Code)
+	}
+
+	// Now council is visible.
+	_, body2 := doJSON(t, h, http.MethodGet, "/uiparity/web/nav", "")
+	if body2["mode"] != string(ModeEnhanced) {
+		t.Errorf("nav mode after flip = %v, want enhanced", body2["mode"])
+	}
+	vis2, _ := json.Marshal(body2["visible"])
+	if !strings.Contains(string(vis2), "route.council") {
+		t.Errorf("enhanced nav should show council: %s", vis2)
+	}
+
+	// Wrong method on nav.
+	if rec, _ := doJSON(t, h, http.MethodPost, "/uiparity/web/nav", ""); rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("wrong method on nav status = %d, want 405", rec.Code)
+	}
+}
