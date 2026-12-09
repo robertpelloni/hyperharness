@@ -25,11 +25,11 @@ func TestSeedStandardSurfaceCoverage(t *testing.T) {
 	// The hidden set must contain our superiority, preserved and documented.
 	hid := e.Hidden(SurfaceWeb)
 	wantHidden := map[string]bool{
-		"web.cost-optimizer":               true,
-		"web.cross-harness-logs":           true,
-		"web.per-key-hard-caps":            true,
-		"web.federated-prompt-versioning":  true,
-		"web.council-viewer":               true,
+		"web.cost-optimizer":              true,
+		"web.cross-harness-logs":          true,
+		"web.per-key-hard-caps":           true,
+		"web.federated-prompt-versioning": true,
+		"web.council-viewer":              true,
 	}
 	seen := map[string]bool{}
 	for _, c := range hid {

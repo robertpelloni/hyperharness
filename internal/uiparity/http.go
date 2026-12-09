@@ -61,11 +61,11 @@ type metricsRequest struct {
 }
 
 type coverageResponse struct {
-	Surface  Surface        `json:"surface"`
-	Coverage float64        `json:"coverage"`
-	Gaps     []ParityGap    `json:"gaps"`
-	Required int            `json:"required"`
-	Covered  int            `json:"covered"`
+	Surface  Surface     `json:"surface"`
+	Coverage float64     `json:"coverage"`
+	Gaps     []ParityGap `json:"gaps"`
+	Required int         `json:"required"`
+	Covered  int         `json:"covered"`
 }
 
 // ServeHTTP routes requests by path. It intentionally uses a compact path
