@@ -26,10 +26,17 @@ var serveCmd = &cobra.Command{
 			DisableStartupMessage: true,
 		})
 
-		// Strictly handle CORS for Next.js Frontend parity
+		// Strictly handle CORS for Next.js Frontend parity. Origins are read from
+		// HYPERHARNESS_CORS_ORIGINS (comma-separated) and default to the local dev
+		// frontends. A wildcard origin is refused: it would let any website issue
+		// cross-origin requests to this API, including credentialed ones.
+		allowedOrigins := os.Getenv("HYPERHARNESS_CORS_ORIGINS")
+		if allowedOrigins == "" {
+			allowedOrigins = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+		}
 		app.Use(cors.New(cors.Config{
-			AllowOrigins: "*",
-			AllowHeaders: "Origin, Content-Type, Accept",
+			AllowOrigins: allowedOrigins,
+			AllowHeaders: "Origin, Content-Type, Accept, Authorization",
 		}))
 
 		// Initialize Database/Queues natively substituting BullMQ & Prisma
@@ -62,6 +69,11 @@ var serveCmd = &cobra.Command{
 
 		// Core TS Parity Endpoints
 		api := app.Group("/api/v1")
+
+		// UI Parity engine (internal/uiparity): parity-by-default surface with the
+		// capability switch, variant A/B profiles, coverage audit, and whitelabel
+		// tokens for customer-facing clients (web, mobile wrapper, whitelabel).
+		mountUIParity(api)
 
 		api.Get("/manifest", func(c *fiber.Ctx) error {
 			return c.JSON(fiber.Map{
