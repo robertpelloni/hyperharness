@@ -157,3 +157,42 @@
 [submodule "vibe-kanban"]
 	path = vibe-kanban
 	url = https://github.com/BloopAI/vibe-kanban
+[submodule "tmux"]
+	path = tmux
+	url = https://github.com/tmux/tmux
+[submodule "zellij"]
+	path = zellij
+	url = https://github.com/zellij-org/zellij
+[submodule "alacritty"]
+	path = alacritty
+	url = https://github.com/alacritty/alacritty
+[submodule "kitty"]
+	path = kitty
+	url = https://github.com/kovidgoyal/kitty
+[submodule "ghostty"]
+	path = ghostty
+	url = https://github.com/ghostty-org/ghostty
+[submodule "wezterm"]
+	path = wezterm
+	url = https://github.com/wez/wezterm
+[submodule "tabby"]
+	path = tabby
+	url = https://github.com/Eugeny/tabby
+[submodule "hyper"]
+	path = hyper
+	url = https://github.com/vercel/hyper
+[submodule "waveterm"]
+	path = waveterm
+	url = https://github.com/wavetermdev/waveterm
+[submodule "oh-my-pi"]
+	path = oh-my-pi
+	url = https://github.com/code-yeongyu/oh-my-pi
+[submodule "zed"]
+	path = zed
+	url = https://github.com/zed-industries/zed
+[submodule "void"]
+	path = void
+	url = https://github.com/voideditor/void
+[submodule "pearai"]
+	path = pearai
+	url = https://github.com/trypear/pearai-app
