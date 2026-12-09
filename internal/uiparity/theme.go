@@ -11,41 +11,41 @@ import (
 // visually identical in layout and function" is enforced by construction.
 type Theme struct {
 	// Brand is the tenant/brand label.
-	Brand string
+	Brand string `json:"brand"`
 	// Logo is the logo asset reference (URL or embedded name).
-	Logo string
+	Logo string `json:"logo"`
 	// Palette carries the brand colors.
-	Palette Palette
+	Palette Palette `json:"palette"`
 	// Typography is the brand type scale/tokens.
-	Typography Typography
+	Typography Typography `json:"typography"`
 	// Radius is the brand corner-radius token (px).
-	Radius int
+	Radius int `json:"radius"`
 	// Density is "compact" | "cozy" | "comfortable".
-	Density string
+	Density string `json:"density"`
 	// Voice is the copy tone token (e.g. "formal", "friendly").
-	Voice string
+	Voice string `json:"voice"`
 	// Favicon is the branded favicon asset reference.
-	Favicon string
+	Favicon string `json:"favicon"`
 }
 
 // Palette holds brand colors. Empty fields fall back to the platform default so
 // a partial brand spec never renders a broken surface.
 type Palette struct {
-	Primary    string
-	Secondary  string
-	Background string
-	Surface    string
-	Text       string
-	Muted      string
-	Accent     string
+	Primary    string `json:"primary"`
+	Secondary  string `json:"secondary"`
+	Background string `json:"background"`
+	Surface    string `json:"surface"`
+	Text       string `json:"text"`
+	Muted      string `json:"muted"`
+	Accent     string `json:"accent"`
 }
 
 // Typography holds brand type tokens.
 type Typography struct {
-	FontFamily string
-	MonoFamily string
-	BaseSizePx int
-	Scale      string // e.g. "1.2" major-third ratio
+	FontFamily string `json:"fontFamily"`
+	MonoFamily string `json:"monoFamily"`
+	BaseSizePx int    `json:"baseSizePx"`
+	Scale      string `json:"scale"` // e.g. "1.2" major-third ratio
 }
 
 var validDensities = map[string]bool{"compact": true, "cozy": true, "comfortable": true}
