@@ -1,101 +1,29 @@
 {
-  "nextId": 9,
+  "nextId": 21,
   "tasks": [
     {
-      "id": "1",
-      "subject": "Repo sync: remotes, fetch, branch merge, submodules",
-      "description": "Fix borg-upstream remote issue, fetch all, sync upstream, merge all feature branches into main, update submodules recursively",
-      "status": "completed",
-      "activeForm": "Syncing repository and merging branches",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796689146191,
-      "updatedAt": 1796691567317
-    },
-    {
-      "id": "2",
-      "subject": "Re-analysis: gap detection, ROADMAP.md and TODO.md updates",
-      "description": "Audit codebase for gaps between vision and implementation, update ROADMAP.md and TODO.md with findings",
-      "status": "completed",
-      "activeForm": "Analyzing codebase gaps",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796689146205,
-      "updatedAt": 1796693173289
-    },
-    {
-      "id": "3",
-      "subject": "Documentation governance: VISION, MEMORY, DEPLOY, IDEAS, CHANGELOG, HANDOFF",
-      "description": "Update all core documentation files to match reality, version governance from single source",
-      "status": "completed",
-      "activeForm": "Updating core documentation",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796689146226,
-      "updatedAt": 1796693533025
-    },
-    {
-      "id": "4",
-      "subject": "Edge CDP :9222 audit + Muse.ai coordination",
-      "description": "Query Edge CDP endpoint, enumerate tabs, attach telemetry listeners, coordinate with Muse.ai side chat for dual-agent E2E audit if available",
+      "id": "19",
+      "subject": "Seed competitor catalog as Go data for tracked coverage",
+      "description": "internal/uiparity/catalog.go: transcribe UI_PARITY_CATALOG.md rows into CompetitorElement data + a Seed that registers our current equivalents, so AuditParity/Coverage produce a real tracked number per surface.",
       "status": "in_progress",
-      "activeForm": "Running Edge CDP audit",
+      "activeForm": "Seeding competitor catalog as Go data",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
-      "createdAt": 1796689146244,
-      "updatedAt": 1796693533226
+      "createdAt": 1796834174088,
+      "updatedAt": 1796834222663
     },
     {
-      "id": "5",
-      "subject": "Final build, test, push, and status report",
-      "description": "Full build, exhaustive test run, commit/push everything, produce consolidated status report with what's broken/running/next",
-      "status": "in_progress",
-      "activeForm": "Finalizing build and reporting",
+      "id": "20",
+      "subject": "Build uiparity HTTP surface for apps/web + tests",
+      "description": "internal/uiparity/http.go: net/http handlers apps/web can consume — GET/POST mode (the switch), GET visible capabilities, GET hidden (preserved) capabilities, GET coverage/gaps, GET/SET theme. Tests included.",
+      "status": "pending",
+      "activeForm": "Building uiparity HTTP surface",
       "metadata": {},
       "blocks": [],
       "blockedBy": [],
-      "createdAt": 1796689146261,
-      "updatedAt": 1796720283567
-    },
-    {
-      "id": "6",
-      "subject": "Research full open-source LLM harness landscape",
-      "description": "Web-research and inventory all major + minor open-source LLM harnesses / CLI / TUI / desktop / GUI interfaces and meta-harnesses (codex, paseo, orca, maestro, zcode, antigravity, chatgpt desktop, claude code, claude desktop, etc). Capture repo URL, language, license, category (CLI/TUI agent, desktop/GUI, meta-harness/orchestrator), and OSS status. Cross-check against the 34 already-vendored submodules to avoid duplicates.",
-      "status": "completed",
-      "activeForm": "Researching LLM harness landscape",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796712610939,
-      "updatedAt": 1796712830885
-    },
-    {
-      "id": "7",
-      "subject": "Vendor new open-source harness submodules",
-      "description": "Add missing open-source harness CLIs/TUIs as git submodules under the hyperharness repo, matching existing submodule conventions. Skip proprietary/non-clonable ones (catalog-only). Shallow clone where sensible. Verify each submodule URL resolves before/after adding.",
-      "status": "completed",
-      "activeForm": "Adding harness submodules",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796712611170,
-      "updatedAt": 1796719256241
-    },
-    {
-      "id": "8",
-      "subject": "Catalog additions + docs governance + release",
-      "description": "Update docs/SUBMODULES.md, docs/SUBMODULE_VERSIONS.json, docs/GLOBAL_LIBRARY_INDEX.md, and a landscape inventory doc with the new harnesses (including proprietary ones marked catalog-only). Bump VERSION, update CHANGELOG.md and HANDOFF.md, commit and push.",
-      "status": "completed",
-      "activeForm": "Cataloging and releasing",
-      "metadata": {},
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1796712611466,
-      "updatedAt": 1796720184327
+      "createdAt": 1796834174201,
+      "updatedAt": 1796834174201
     }
   ]
 }

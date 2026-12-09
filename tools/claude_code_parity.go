@@ -13,9 +13,9 @@
 package tools
 
 import (
-	"github.com/robertpelloni/hyperharness/internal/sessions/cron"
 	"encoding/json"
 	"fmt"
+	"github.com/robertpelloni/hyperharness/internal/sessions/cron"
 	"strings"
 	"time"
 
@@ -427,13 +427,13 @@ func registerClaudeCodeTools(r *Registry) {
 		Execute: func(args map[string]interface{}) (string, error) {
 			action := GetStr(args, "action")
 			cm := cron.DefaultCronManager
-			
+
 			switch action {
 			case "create":
 				schedule := GetStr(args, "schedule")
 				task := GetStr(args, "task")
 				id := fmt.Sprintf("cron-%d", time.Now().UnixNano())
-				
+
 				if err := cm.CreateSchedule(id, schedule, task); err != nil {
 					return "", err
 				}
@@ -443,7 +443,7 @@ func registerClaudeCodeTools(r *Registry) {
 				if len(jobs) == 0 {
 					return "Active schedules: None", nil
 				}
-				
+
 				var result string
 				for _, j := range jobs {
 					result += fmt.Sprintf("- ID: %s | Schedule: %s | Task: %s\n", j.ID, j.Schedule, j.Task)
@@ -507,7 +507,7 @@ func registerClaudeCodeTools(r *Registry) {
 	// natively (regex over files) rather than shelling out to ripgrep, which may
 	// not be installed on every target machine.
 	r.Tools = append(r.Tools, Tool{
-		Name:        "Grep",
+		Name: "Grep",
 		Description: `Fast content search tool built on ripgrep.
 
 - Searches file contents using regular expressions
