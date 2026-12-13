@@ -350,12 +350,16 @@ export function getProviderQuickAccessSections(quotas: BillingProviderQuotaSumma
     }).filter((section) => section.links.length > 0);
 }
 
-export function getPortalBadgeClasses(tone: ProviderPortalCard['statusTone']): string {
+export function getPortalBadgeClasses(
+    tone: ProviderPortalCard['statusTone'] | 'danger',
+): string {
     switch (tone) {
         case 'success':
             return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
         case 'warning':
             return 'bg-amber-500/10 text-amber-300 border-amber-500/20';
+        case 'danger':
+            return 'bg-red-500/10 text-red-400 border-red-500/20';
         default:
             return 'bg-zinc-800 text-zinc-400 border-zinc-700';
     }

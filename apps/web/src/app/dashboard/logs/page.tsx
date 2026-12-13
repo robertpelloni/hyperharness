@@ -264,10 +264,10 @@ export default function LogsDashboard() {
                                                     <TableCell className="font-mono text-xs text-zinc-400 text-right">
                                                         {formatDuration(log.durationMs || 0)}
                                                     </TableCell>
-                                                    <TableCell className="text-xs text-zinc-500 truncate max-w-[320px]" title={log.message}>
+                                                    <TableCell className="text-xs text-zinc-500 truncate max-w-[320px]" title={log.message ?? undefined}>
                                                         {log.message ?? '—'}
                                                     </TableCell>
-                                                    <TableCell className="text-xs text-zinc-400 truncate max-w-[400px]" title={isError ? log.error : 'Success'}>
+                                                    <TableCell className="text-xs text-zinc-400 truncate max-w-[400px]" title={isError ? (log.error ?? undefined) : 'Success'}>
                                                         {isError ? (
                                                             <span className="text-red-400">{log.error || 'Unknown error'}</span>
                                                         ) : (

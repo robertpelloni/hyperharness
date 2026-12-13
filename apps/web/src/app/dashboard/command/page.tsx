@@ -69,7 +69,7 @@ export default function CommandDashboard() {
     };
 
     const filteredCommands = (commandsQuery.data ?? []).filter(
-        cmd => !filter || cmd.name.toLowerCase().includes(filter.toLowerCase()) || cmd.description?.toLowerCase().includes(filter.toLowerCase())
+        (cmd: { name: string; description?: string }) => !filter || cmd.name.toLowerCase().includes(filter.toLowerCase()) || cmd.description?.toLowerCase().includes(filter.toLowerCase())
     );
 
     return (
@@ -117,7 +117,7 @@ export default function CommandDashboard() {
                             </div>
                         ) : (
                             <div className="space-y-2 pr-2">
-                                {filteredCommands.map(cmd => (
+                                {filteredCommands.map((cmd: { name: string; description?: string }) => (
                                     <button
                                         key={cmd.name}
                                         onClick={() => setInput(`/${cmd.name} `)}

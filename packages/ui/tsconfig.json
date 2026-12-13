@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "declaration": true
+  },
+  "include": ["src/**/*"],
+  // src/app and src/pages are leftover full-dashboard surfaces from the
+  // archived ts-legacy package. They are not exported by the @borg/ui barrel
+  // (components/lib/utils only) and still import the old ../../components/ui
+  // layout, so they are excluded from this package's typecheck on purpose.
+  "exclude": ["src/app/**", "src/pages/**"]
+}

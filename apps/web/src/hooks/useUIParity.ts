@@ -5,9 +5,9 @@
 // routes render and in what order under a given parity mode; this hook fetches
 // that state and exposes a flip so the sidebar re-renders when the mode changes.
 //
-// Wire contract (GET /uiparity/{surface}/nav):
+// Wire contract (GET /api/v1/uiparity/{surface}/nav):
 //   { surface, mode, visible: NavItem[], hidden: NavItem[], all: NavItem[] }
-// and (POST /uiparity/{surface}/mode) with { mode } to flip parity|enhanced.
+// and (POST /api/v1/uiparity/{surface}/mode) with { mode } to flip parity|enhanced.
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -32,12 +32,12 @@ export type UINavState = {
     all: UINavItem[];
 };
 
-// The Go Fiber control plane serves /uiparity/... . Override with
+// The Go Fiber control plane serves /api/v1/uiparity/... . Override with
 // NEXT_PUBLIC_CONTROL_PLANE_URL when the dashboard is served separately.
 const BASE = process.env.NEXT_PUBLIC_CONTROL_PLANE_URL ?? "http://localhost:8080";
 
 async function fetchNav(surface: string): Promise<UINavState> {
-    const res = await fetch(`${BASE}/uiparity/${surface}/nav`, { cache: "no-store" });
+    const res = await fetch(`${BASE}/api/v1/uiparity/${surface}/nav`, { cache: "no-store" });
     if (!res.ok) {
         throw new Error(`uiparity nav ${surface}: HTTP ${res.status}`);
     }
@@ -45,7 +45,7 @@ async function fetchNav(surface: string): Promise<UINavState> {
 }
 
 async function postMode(surface: string, mode: UIParityMode): Promise<void> {
-    const res = await fetch(`${BASE}/uiparity/${surface}/mode`, {
+    const res = await fetch(`${BASE}/api/v1/uiparity/${surface}/mode`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),

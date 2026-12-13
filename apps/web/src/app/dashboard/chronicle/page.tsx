@@ -132,7 +132,7 @@ export default function ChronicleDashboard() {
                     ) : logQuery.isError ? (
                         <div className="flex items-center gap-3 text-red-400 bg-red-900/10 border border-red-900/40 rounded-lg p-4">
                             <AlertCircle className="h-5 w-5 shrink-0" />
-                            <span className="text-sm">Failed to load git log: {logQuery.error.message}</span>
+                            <span className="text-sm">Failed to load git log: {logQuery.error?.message ?? 'unknown error'}</span>
                         </div>
                     ) : commits.length === 0 ? (
                         <div className="text-center p-10 text-zinc-600 text-sm border border-dashed border-zinc-800 rounded-lg">
@@ -187,7 +187,7 @@ export default function ChronicleDashboard() {
                     ) : statusQuery.isError ? (
                         <div className="flex items-center gap-2 text-red-400 text-sm p-3 bg-red-900/10 rounded-lg border border-red-900/30">
                             <AlertCircle className="h-4 w-4 shrink-0" />
-                            {statusQuery.error.message}
+                            {statusQuery.error?.message ?? 'unknown error'}
                         </div>
                     ) : statusFiles.length === 0 ? (
                         <div className="text-center p-8 text-zinc-600 text-sm border border-dashed border-zinc-800 rounded-lg">

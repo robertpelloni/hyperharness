@@ -645,7 +645,7 @@ function BulkImportForm({ onDone, existingServerNames }: { onDone: () => void; e
                         ) : (
                             <div className="rounded-md border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-100 space-y-2">
                                 <div>
-                                    Previewing <span className="font-semibold text-white">{preview.data.servers.length}</span> server{preview.data.servers.length === 1 ? '' : 's'}.
+                                    Previewing <span className="font-semibold text-white">{preview.data?.servers.length ?? 0}</span> server{(preview.data?.servers.length ?? 0) === 1 ? '' : 's'}.
                                 </div>
                                 {importClassification ? (
                                     <div className="space-y-2">

@@ -1,0 +1,13 @@
+# pnpm workspace for the HyperHarness monorepo.
+# Only packages that are actually installable are listed; the archive/ tree is
+# intentionally excluded (it is reference material, not build input).
+packages:
+  - "packages/ui"
+  - "packages/tsconfig"
+  - "packages/cli"
+  - "packages/browser"
+  - "packages/browser-extension"
+  - "packages/mcp-client"
+  - "packages/core"
+  - "packages/borg-supervisor"
+  - "apps/web"

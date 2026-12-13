@@ -51,32 +51,66 @@ async function readOptionalFile(filePath: string): Promise<string | null> {
 }
 
 describe('resolveUpstreamBases', () => {
-  const originalUpstream = process.env.BORG_TRPC_UPSTREAM;
+  const originalUpstream = process.env.HYPERCODE_TRPC_UPSTREAM;
+  const originalHyperCodeConfigDir = process.env.HYPERCODE_CONFIG_DIR;
+  let tempConfigDir = '';
+
+  beforeEach(async () => {
+    tempConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hypercode-trpc-upstream-'));
+    process.env.HYPERCODE_CONFIG_DIR = tempConfigDir;
+  });
 
   afterEach(() => {
     if (originalUpstream === undefined) {
-      delete process.env.BORG_TRPC_UPSTREAM;
+      delete process.env.HYPERCODE_TRPC_UPSTREAM;
     } else {
-      process.env.BORG_TRPC_UPSTREAM = originalUpstream;
+      process.env.HYPERCODE_TRPC_UPSTREAM = originalUpstream;
+    }
+
+    if (originalHyperCodeConfigDir === undefined) {
+      delete process.env.HYPERCODE_CONFIG_DIR;
+    } else {
+      process.env.HYPERCODE_CONFIG_DIR = originalHyperCodeConfigDir;
     }
   });
 
-  it('includes Borg core\'s default tRPC port before legacy fallbacks', () => {
-    delete process.env.BORG_TRPC_UPSTREAM;
+  it('includes HyperCode core\'s default tRPC port before legacy fallbacks', () => {
+    delete process.env.HYPERCODE_TRPC_UPSTREAM;
 
     expect(resolveUpstreamBases()).toEqual([
       'http://127.0.0.1:3100/trpc',
       'http://127.0.0.1:4000/trpc',
+      'http://127.0.0.1:4001/trpc',
+      'http://127.0.0.1:3847/trpc',
       'http://127.0.0.1:3001/trpc',
     ]);
   });
 
   it('prepends a configured upstream while deduplicating defaults', () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:4000/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:4000/trpc';
 
     expect(resolveUpstreamBases()).toEqual([
       'http://127.0.0.1:4000/trpc',
       'http://127.0.0.1:3100/trpc',
+      'http://127.0.0.1:4001/trpc',
+      'http://127.0.0.1:3847/trpc',
+      'http://127.0.0.1:3001/trpc',
+    ]);
+  });
+
+  it('prefers the live HyperCode lock port over stale configured upstreams', async () => {
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:4000/trpc';
+    await fs.writeFile(
+      path.join(tempConfigDir, 'lock'),
+      JSON.stringify({ host: '0.0.0.0', port: 4001 }),
+      'utf8',
+    );
+
+    expect(resolveUpstreamBases()).toEqual([
+      'http://127.0.0.1:4001/trpc',
+      'http://127.0.0.1:4000/trpc',
+      'http://127.0.0.1:3100/trpc',
+      'http://127.0.0.1:3847/trpc',
       'http://127.0.0.1:3001/trpc',
     ]);
   });
@@ -84,28 +118,28 @@ describe('resolveUpstreamBases', () => {
 
 describe('legacy MCP dashboard compatibility bridge', () => {
   const originalFetch = global.fetch;
-  const originalUpstream = process.env.BORG_TRPC_UPSTREAM;
-  const originalBorgConfigDir = process.env.BORG_CONFIG_DIR;
+  const originalUpstream = process.env.HYPERCODE_TRPC_UPSTREAM;
+  const originalHyperCodeConfigDir = process.env.HYPERCODE_CONFIG_DIR;
   let compatConfigDir = '';
 
   beforeEach(async () => {
-    compatConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), 'borg-trpc-compat-'));
-    process.env.BORG_CONFIG_DIR = compatConfigDir;
+    compatConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hypercode-trpc-compat-'));
+    process.env.HYPERCODE_CONFIG_DIR = compatConfigDir;
   });
 
   afterEach(async () => {
     global.fetch = originalFetch;
 
     if (originalUpstream === undefined) {
-      delete process.env.BORG_TRPC_UPSTREAM;
+      delete process.env.HYPERCODE_TRPC_UPSTREAM;
     } else {
-      process.env.BORG_TRPC_UPSTREAM = originalUpstream;
+      process.env.HYPERCODE_TRPC_UPSTREAM = originalUpstream;
     }
 
-    if (originalBorgConfigDir === undefined) {
-      delete process.env.BORG_CONFIG_DIR;
+    if (originalHyperCodeConfigDir === undefined) {
+      delete process.env.HYPERCODE_CONFIG_DIR;
     } else {
-      process.env.BORG_CONFIG_DIR = originalBorgConfigDir;
+      process.env.HYPERCODE_CONFIG_DIR = originalHyperCodeConfigDir;
     }
 
     if (compatConfigDir) {
@@ -115,7 +149,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
   });
 
   it('returns compatibility data for modern MCP procedure batches when upstreams are unavailable', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
     global.fetch = vi.fn(async () => {
       throw new Error('connect ECONNREFUSED');
     }) as typeof fetch;
@@ -133,7 +167,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('x-borg-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
+    expect(response.headers.get('x-hypercode-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
     expect(Array.isArray(payload)).toBe(true);
     expect(payload).toHaveLength(3);
     expect(Array.isArray(payload[0]?.result?.data)).toBe(true);
@@ -151,7 +185,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
   });
 
   it('supports mixed legacy and modern MCP procedure aliases in the same batch', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
     global.fetch = vi.fn(async () => {
       throw new Error('connect ECONNREFUSED');
     }) as typeof fetch;
@@ -169,7 +203,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('x-borg-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
+    expect(response.headers.get('x-hypercode-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
     expect(Array.isArray(payload)).toBe(true);
     expect(payload).toHaveLength(3);
     expect(Array.isArray(payload[0]?.result?.data)).toBe(true);
@@ -187,7 +221,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
   });
 
   it('probes top-level mcpServers.list when bridging legacy MCP batches', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:4100/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:4100/trpc';
     const upstreamServers = [
       {
         uuid: 'server-1',
@@ -236,7 +270,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('x-borg-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
+    expect(response.headers.get('x-hypercode-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
     expect(payload[0]?.result?.data).toEqual(upstreamServers);
     expect(payload[2]?.result?.data).toEqual({
       initialized: true,
@@ -256,7 +290,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
   });
 
   it('returns local dashboard fallback data for richer MCP pages when upstreams are unavailable', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
     global.fetch = vi.fn(async () => {
       throw new Error('connect ECONNREFUSED');
     }) as typeof fetch;
@@ -280,7 +314,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('x-borg-trpc-compat')).toBe('local-dashboard-fallback');
+    expect(response.headers.get('x-hypercode-trpc-compat')).toBe('local-dashboard-fallback');
     expect(Array.isArray(payload)).toBe(true);
     expect(payload).toHaveLength(5);
 
@@ -326,7 +360,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
   });
 
   it('normalizes batched bulk import payloads before proxying them upstream', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:3100/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:3100/trpc';
     const upstreamResponse = [
       {
         result: {
@@ -385,8 +419,186 @@ describe('legacy MCP dashboard compatibility bridge', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('preserves realistic mixed transport/auth fields when normalizing batched bulk imports', async () => {
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:3100/trpc';
+    const upstreamResponse = [
+      {
+        result: {
+          data: {
+            imported: 3,
+            errors: [],
+          },
+        },
+      },
+    ];
+
+    const realisticServers = [
+      {
+        name: 'filesystem_local',
+        type: 'STDIO',
+        command: 'npx',
+        args: ['-y', '@modelcontextprotocol/server-filesystem'],
+        env: { ROOT_PATH: 'C:/Users/hyper/workspace/hypercode' },
+        metadataStrategy: 'auto',
+      },
+      {
+        name: 'github_http',
+        type: 'STREAMABLE_HTTP',
+        url: 'https://api.githubcopilot.com/mcp/',
+        bearerToken: 'ghp_mock_token',
+        headers: { 'x-org': 'hypercode-dev', 'x-env': 'test' },
+        metadataStrategy: 'auto',
+      },
+      {
+        name: 'wordpress_sse',
+        type: 'SSE',
+        url: 'https://example.com/wp-json/mcp/v1/sse',
+        headers: { authorization: 'Bearer mock-sse-token' },
+        metadataStrategy: 'auto',
+      },
+    ];
+
+    global.fetch = vi.fn(async (_input, init) => {
+      expect(String(_input)).toBe('http://127.0.0.1:3100/trpc/mcpServers.bulkImport');
+      expect(init?.body).toBe(JSON.stringify(realisticServers));
+
+      return new Response(JSON.stringify(upstreamResponse), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const request = new Request(
+      'http://localhost:3010/api/trpc/mcpServers.bulkImport?batch=1',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          0: {
+            json: realisticServers,
+          },
+        }),
+      },
+    );
+
+    const response = await POST(request);
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload).toEqual(upstreamResponse);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('imports realistic mixed transport servers via local bulk import fallback', async () => {
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    global.fetch = vi.fn(async () => {
+      throw new Error('connect ECONNREFUSED');
+    }) as typeof fetch;
+
+    const realisticServers = [
+      {
+        name: 'local_stdio_runtime',
+        type: 'STDIO',
+        command: 'npx',
+        args: ['-y', '@modelcontextprotocol/server-memory'],
+        env: { NODE_ENV: 'development' },
+      },
+      {
+        name: 'remote_http_runtime',
+        type: 'http',
+        url: 'https://api.githubcopilot.com/mcp/',
+        bearerToken: 'ghp_mock_token',
+        headers: { 'x-org': 'hypercode-dev' },
+      },
+      {
+        name: 'remote_sse_runtime',
+        url: 'https://example.com/mcp/sse',
+      },
+    ];
+
+    const importResponse = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.bulkImport?batch=1', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        0: {
+          json: realisticServers,
+        },
+      }),
+    }));
+
+    const importPayload = await importResponse.json();
+
+    expect(importResponse.status).toBe(200);
+    expect(importResponse.headers.get('x-hypercode-trpc-compat')).toBe('local-mcp-config-bulk-import');
+    expect(importPayload?.[0]?.result?.data).toEqual({ imported: 3, errors: [] });
+
+    const listResponse = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.list', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ json: null }),
+    }));
+    const listPayload = await listResponse.json();
+    const listedServers = listPayload?.result?.data as Array<{ uuid: string; name: string; _meta?: { status?: string } }>;
+
+    expect(listResponse.status).toBe(200);
+    expect(Array.isArray(listedServers)).toBe(true);
+    const listedNames = new Set(listedServers.map((server) => server.name));
+    expect(listedNames.has('local_stdio_runtime')).toBe(true);
+    expect(listedNames.has('remote_http_runtime')).toBe(true);
+    expect(listedNames.has('remote_sse_runtime')).toBe(true);
+
+    const localStdioDetail = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.get', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        json: { uuid: listedServers.find((server) => server.name === 'local_stdio_runtime')?.uuid },
+      }),
+    }));
+    const localStdioPayload = await localStdioDetail.json();
+
+    expect(localStdioPayload?.result?.data).toEqual(expect.objectContaining({
+      name: 'local_stdio_runtime',
+      type: 'STDIO',
+      command: 'npx',
+      args: ['-y', '@modelcontextprotocol/server-memory'],
+      env: { NODE_ENV: 'development' },
+    }));
+
+    const remoteHttpDetail = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.get', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        json: { uuid: listedServers.find((server) => server.name === 'remote_http_runtime')?.uuid },
+      }),
+    }));
+    const remoteHttpPayload = await remoteHttpDetail.json();
+
+    expect(remoteHttpPayload?.result?.data).toEqual(expect.objectContaining({
+      name: 'remote_http_runtime',
+      type: 'STREAMABLE_HTTP',
+      url: 'https://api.githubcopilot.com/mcp/',
+      bearerToken: 'ghp_mock_token',
+      headers: { 'x-org': 'hypercode-dev' },
+    }));
+
+    const remoteSseDetail = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.get', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        json: { uuid: listedServers.find((server) => server.name === 'remote_sse_runtime')?.uuid },
+      }),
+    }));
+    const remoteSsePayload = await remoteSseDetail.json();
+
+    expect(remoteSsePayload?.result?.data).toEqual(expect.objectContaining({
+      name: 'remote_sse_runtime',
+      type: 'SSE',
+      url: 'https://example.com/mcp/sse',
+    }));
+  });
+
   it('supports local pseudo-managed MCP server actions when upstreams are unavailable', async () => {
-    process.env.BORG_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
     global.fetch = vi.fn(async () => {
       throw new Error('connect ECONNREFUSED');
     }) as typeof fetch;
@@ -419,7 +631,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
       const listData = listPayload?.result?.data as Array<{ uuid: string; name: string; _meta?: { status?: string } }>;
 
       expect(listResponse.status).toBe(200);
-      expect(listResponse.headers.get('x-borg-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
+      expect(listResponse.headers.get('x-hypercode-trpc-compat')).toBe('legacy-mcp-dashboard-bridge');
       expect(Array.isArray(listData)).toBe(true);
       expect(listData[0]?.uuid).toEqual(expect.stringMatching(/^local-/));
       expect(listData[0]?.name).toBe(testServerName);
@@ -435,7 +647,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
       const getPayload = await getResponse.json();
 
       expect(getResponse.status).toBe(200);
-      expect(getResponse.headers.get('x-borg-trpc-compat')).toBe('local-dashboard-fallback');
+      expect(getResponse.headers.get('x-hypercode-trpc-compat')).toBe('local-dashboard-fallback');
       expect(getPayload?.result?.data).toEqual(expect.objectContaining({
         uuid: serverUuid,
         name: testServerName,
@@ -448,7 +660,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
       const getViaQueryPayload = await getViaQueryResponse.json();
 
       expect(getViaQueryResponse.status).toBe(200);
-      expect(getViaQueryResponse.headers.get('x-borg-trpc-compat')).toBe('local-dashboard-fallback');
+      expect(getViaQueryResponse.headers.get('x-hypercode-trpc-compat')).toBe('local-dashboard-fallback');
       expect(getViaQueryPayload?.result?.data).toEqual(expect.objectContaining({
         uuid: serverUuid,
         name: testServerName,
@@ -462,7 +674,7 @@ describe('legacy MCP dashboard compatibility bridge', () => {
       const reloadPayload = await reloadResponse.json();
 
       expect(reloadResponse.status).toBe(200);
-      expect(reloadResponse.headers.get('x-borg-trpc-compat')).toBe('local-mcp-managed-action');
+      expect(reloadResponse.headers.get('x-hypercode-trpc-compat')).toBe('local-mcp-managed-action');
       expect(reloadPayload?.result?.data?.metadata).toEqual(expect.objectContaining({
         uuid: serverUuid,
         status: 'ready',
@@ -551,4 +763,109 @@ describe('legacy MCP dashboard compatibility bridge', () => {
       }
     }
   });
-});
+
+  it('returns an explicit local fallback error when mcpServers.get misses locally', async () => {
+    process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:59999/trpc';
+    global.fetch = vi.fn(async () => {
+      throw new Error('connect ECONNREFUSED');
+    }) as typeof fetch;
+
+    const response = await POST(new Request('http://localhost:3010/api/trpc/mcpServers.get', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ json: { uuid: 'missing-local-server' } }),
+    }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-hypercode-trpc-compat')).toBe('local-dashboard-fallback');
+    expect(payload?.result).toBeUndefined();
+    expect(payload?.error).toEqual(expect.objectContaining({
+      code: 'NOT_FOUND',
+      message: 'Configured MCP server unavailable in local dashboard fallback.',
+    }));
+    expect(payload?.error?.data).toEqual(expect.objectContaining({
+      procedure: 'mcpServers.get',
+      fallback: 'local-dashboard-fallback',
+    }));
+  });
+
+    it('bridges bulk imports via legacy mcpServers format when upstream rejects modern array body', async () => {
+      process.env.HYPERCODE_TRPC_UPSTREAM = 'http://127.0.0.1:4100/trpc';
+
+      const legacyUpstreamResult = { imported: 2, skipped: 0 };
+
+      // buildUpstreamUrl strips ?batch=1 for bulkImport requests, so both the primary proxy
+      // loop and tryBridgeBulkImport call the same URL. Differentiate by body shape:
+      // primary proxy sends the normalized array; bridge sends { mcpServers: { name: config } }.
+      global.fetch = vi.fn(async (input, init) => {
+        const url = String(input);
+
+        if (url !== 'http://127.0.0.1:4100/trpc/mcpServers.bulkImport' || init?.method !== 'POST') {
+          throw new Error(`Unexpected fetch: ${url}`);
+        }
+
+        const parsedBody = JSON.parse(String(init?.body ?? '{}'));
+
+        if (Array.isArray(parsedBody)) {
+          // Primary proxy sends normalized array body → reject to activate bridge path
+          return new Response('not found', { status: 404 });
+        }
+
+        if (parsedBody && typeof parsedBody === 'object' && 'mcpServers' in parsedBody) {
+          // Bridge sends legacy { mcpServers: { name: config } } → succeed
+          return new Response(JSON.stringify({ result: { data: legacyUpstreamResult } }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+
+        throw new Error(`Unexpected body shape: ${JSON.stringify(parsedBody)}`);
+      }) as typeof fetch;
+
+      const request = new Request(
+        'http://localhost:3010/api/trpc/mcpServers.bulkImport?batch=1',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            0: {
+              json: [
+                {
+                  name: 'bridge_stdio_test',
+                  type: 'STDIO',
+                  command: 'npx',
+                  args: ['-y', '@modelcontextprotocol/server-memory'],
+                },
+                {
+                  name: 'bridge_http_test',
+                  type: 'STREAMABLE_HTTP',
+                  url: 'https://example.com/mcp/',
+                  bearerToken: 'tok_test',
+                },
+              ],
+            },
+          }),
+        },
+      );
+
+      const response = await POST(request);
+      const payload = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-hypercode-trpc-compat')).toBe('legacy-mcp-bulk-import-bridge');
+      expect(payload?.result?.data ?? payload?.[0]?.result?.data).toEqual(legacyUpstreamResult);
+
+      // Verify the bridge call used the legacy { mcpServers: { name: config } } format
+      const bridgeCalls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.filter(
+        ([, init]) => {
+          const parsed = JSON.parse(String(init?.body ?? '{}'));
+          return parsed && typeof parsed === 'object' && 'mcpServers' in parsed;
+        },
+      );
+      expect(bridgeCalls.length).toBeGreaterThanOrEqual(1);
+      const bridgeBody = JSON.parse(String(bridgeCalls[0]?.[1]?.body ?? '{}'));
+      expect(bridgeBody.mcpServers).toHaveProperty('bridge_stdio_test');
+      expect(bridgeBody.mcpServers).toHaveProperty('bridge_http_test');
+    });
+  });

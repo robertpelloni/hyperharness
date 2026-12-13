@@ -125,7 +125,7 @@ export default function ToolsRegistryDashboard() {
                         </div>
                     ) : shellHistoryUnavailable ? (
                         <div className="p-8 text-red-300">
-                            Shell history unavailable{shellHistoryQuery.isError ? `: ${shellHistoryQuery.error.message}` : ' due to malformed data'}.
+                            Shell history unavailable{shellHistoryQuery.isError ? `: ${shellHistoryQuery.error?.message ?? 'unknown error'}` : ' due to malformed data'}.
                         </div>
                     ) : normalizedShellHistory.length === 0 ? (
                         <div className="p-8 text-zinc-600">

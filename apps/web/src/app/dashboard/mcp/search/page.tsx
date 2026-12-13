@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@borg/ui";
 import { Loader2, Search, Zap, Code, Layers, ExternalLink, Activity, Database, ArrowDownToLine, Sparkles, Trash2, SlidersHorizontal, History } from "lucide-react";
@@ -187,7 +187,7 @@ function formatRelativeTimestamp(timestamp: number | null): string {
     return `${deltaHours}h ago`;
 }
 
-export default function SearchDashboard() {
+function SearchDashboard() {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -1681,5 +1681,14 @@ export default function SearchDashboard() {
                 </div>
             </div>
         </div>
+    );
+}
+
+// useSearchParams() requires a Suspense boundary for static prerender.
+export default function SearchDashboardPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-zinc-500 text-sm">Loading search…</div>}>
+            <SearchDashboard />
+        </Suspense>
     );
 }

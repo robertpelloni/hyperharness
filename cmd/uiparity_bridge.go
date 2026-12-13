@@ -23,6 +23,7 @@ import (
 // Routes (relative to the /api/v1 group):
 //
 //	GET  /uiparity/:surface            -> {mode, visible, hidden, coverage}
+//	GET  /uiparity/:surface/nav        -> {surface, mode, visible, hidden, all} nav state
 //	POST /uiparity/:surface/mode       -> flip parity|enhanced (the switch)
 //	POST /uiparity/:surface/variant    -> activate a custom A/B profile
 //	GET  /uiparity/:surface/coverage   -> coverage + gaps vs competitor catalog
@@ -36,6 +37,12 @@ func mountUIParity(api fiber.Router) {
 	if err := uiparity.SeedStandardSurface(eng); err != nil {
 		// Seeding is deterministic; a failure means a bug in catalog data. Log
 		// and continue with an empty (but valid) engine rather than refuse to boot.
+		_ = err
+	}
+	// Dashboard nav routes drive the sidebar's parity/enhanced visibility. The
+	// catalog is idempotent-safe (duplicate IDs error), so seed once here; a
+	// failure is a catalog bug and should not block boot.
+	if err := uiparity.SeedDashboardNav(eng); err != nil {
 		_ = err
 	}
 	h := uiparity.NewHandler(eng, nil)
@@ -69,8 +76,11 @@ func mountUIParity(api fiber.Router) {
 
 	// Register the surface-scoped and theme routes. Fiber's param style feeds the
 	// engine path unchanged, so uiparity.Handler keeps sole ownership of routing.
+	// /nav is a longer path than /:surface so it matches its own segment count;
+	// register it explicitly so the engine's nav handler is reachable over HTTP.
 	api.Get("/uiparity/theme/:brand", serve)
 	api.Post("/uiparity/theme", serve)
+	api.Get("/uiparity/:surface/nav", serve)
 	api.Get("/uiparity/:surface", serve)
 	api.Post("/uiparity/:surface/mode", serve)
 	api.Post("/uiparity/:surface/variant", serve)
