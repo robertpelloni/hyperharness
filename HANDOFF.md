@@ -1,19 +1,24 @@
-# Handoff Document
+﻿# Handoff Document
 
 ## Current Session Summary
 
-- **LLM Harness & Interface Reference Collection (2026-06-14, v0.5.0-alpha.7)**: Vendored 18 new open-source harness submodules (repo total 34 → 52) for tool-parity study and orchestration reference. Meta-harnesses: `paseo`, `orca` (MIT, 164k★ agent IDE), `maestro`, `zcode`, `claude-squad`, `container-use`, `vibe-kanban`. CLI/TUI agents: `codex`, `cline`, `openhands`, `codewhale`. Desktop/GUI: `cherry-studio`, `jan`, `anything-llm`, `librechat`, `lobe-chat`, `chatbox`, `open-webui`. Canonical inventory in `docs/LLM_HARNESS_LANDSCAPE.md` (includes catalog-only proprietary: Claude Desktop, ChatGPT Desktop, Antigravity, Cursor CLI, Conductor, cmux, Amp). `docs/SUBMODULE_VERSIONS.json` regenerated for all 52 (38 CLI/TUI, 7 Desktop/GUI, 7 Meta). All 18 verified: valid gitlink, 0 dirty files each.
-- **Clone-recovery pattern**: `orca` and `codewhale` clones were interrupted mid-flight by tool timeouts. Recovered by completing checkout (`git reset --hard HEAD`) and manually registering gitlink + `.gitmodules` entry via `git update-index --cacheinfo 160000,<sha>,<path>`. **Critical safety practice**: stale `index.lock` files must only be removed AFTER confirming via `Get-CimInstance Win32_Process` that the holding PID is gone — during this session live git operations in OTHER repos (stonerock/Chamber.Law rebase, AngelAgent fetch) shared the machine and were left untouched. `git describe` hangs on shallow clones (use `rev-parse` instead when generating manifests).
-- **Repository Recovery (Protocol #308)**: Resolved 5 stuck submodule rebase states with zero progress loss. `aider` rebase completed onto upstream (2 doc-file conflicts resolved to the fresher upstream side — the replayed commits were "auto checkpoint"/"noop" artifacts with stale 2025 sample analytics data). The other 4 (`litellm` 140, `amazon-q-developer-cli` 583, `auggie` 128, `llm-cli` 57, `mistral-vibe` 11 local commits) were safely `rebase --abort`ed — hand-resolving 581 conflict rounds was impractical and the Protocol guardrail warns merges have wiped repos twice. All local commits preserved on their branches. Tree-checked each result (21/37/10/16/25 top-level entries — all healthy). Committed submodule pointer advances + restored 14 tracked deletions under `archive/ts-legacy` (incl. `metamcp.db` database and `hypercode` script) per retention policy.
-- **TUI `/reload` Hang Fix**: Root-caused an indefinite hang in `TestProcessSlashCommandReload`. On Windows, `exec.LookPath` resolves npm-style `.cmd`/`.bat` shims whose child processes inherit the stdout pipe; killing the shim never closes the pipe handle, so `CombinedOutput()` blocks forever despite a 5s context timeout. Fixed with `cmd.WaitDelay = 2s` in `internal/controlplane/detector.go` (`detectTool`), added a cancelled-ctx early bail in `DetectAll`, and gave `getGitBranch` (which had NO timeout at all) a 3s `CommandContext` + `WaitDelay`. Test now passes in ~9s. This is a general hardening pattern — apply `WaitDelay` to ANY `exec.CommandContext` whose child may spawn grandchildren on Windows.
-- **UI Polish (from prior context, committed)**: custom 4-frame spinner, block cursor `█`, status-bar separator `│`, bold+underline markdown headings, code-block background colors, viewport border, input-bar margins, footer padding fix. Default provider switched to `freellm`/`local-model`.
-- **Documentation**: `CHANGELOG.md` (0.5.0-alpha.6), `TODO.md` (Phase 7 gap list + known test gaps), `ROADMAP.md` (Phase 7 Repository Health & Convergence).
+- **PROMPT ADOPTION v3 (2026-12-18)**: Transition catch-up complete. prompt-cycle.txt is now the canonical builder prompt v3 (One UI by Default, Robert Dec 18 FINAL 22:41), SHA-256 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340 (13,446 bytes, verified). Full transition record in report.md.
+- **System Tray Landed (f1e1c50b)**: internal/tray (fyne.io/systray) wired into hypercode serve --tray with Start/Stop/Restart/Quit menu + graceful shutdown. go test ./internal/tray PASS; go build ./cmd/... PASS. Closes Phase 6.1.
+- **Merged origin/main (52bfa803)**: BUILDER-PROMPT.md + prompts.txt (canonical builder prompt v2 text, CRLF on disk / LF hash eadb1ac0...). Clean merge, no conflicts.
+- **Loop armed**: cron job b4334177 */30 * * * * (user asked 29m, rounded to 30m).
 
 ## Next Steps for Successor Models / Turns
 
-1. Wire a native Go system tray daemon (`internal/tray` using `github.com/getlantern/systray` or similar) into `hypercode serve --tray` for full desktop resident experience with daemon stop/restart controls.
-2. **Staged upstream reconciliation for forked CLI submodules** — `litellm` is 140 local vs 20,984 upstream; do NOT attempt a blind rebase/merge (guardrail: two repo wipes happened this way). Use cherry-pick batches with tree-health checks after each.
-3. Add unit tests for provider `StreamChat` callback paths (SSE parse, error propagation, token accounting) — currently untested per TODO Phase 7.
-4. Continue refining agent execution loops and memory FTS5 integration in `agent/`.
-5. Complete VS Code & JetBrains marketplace distribution packaging.
+1. Reconcile feature branches into main: feat/port-ai-harnesses-to-go-v0.4.4-... (ahead 51), jules-5435997250800630192-a18374ec (ahead 4/behind 7). Never drop work silently.
+2. Staged upstream reconciliation for forked CLI submodules — litellm 140 vs 20,984 upstream (do NOT blind rebase; guardrail: two repo wipes). Also amazon-q-developer-cli 583, auggie 128, llm-cli 57, mistral-vibe 11.
+3. One UI by Default audit of apps/web against Robert Dec 18 FINAL 22:41 ruling (no hidden Advanced mode).
+4. Unit tests for provider StreamChat callback paths (SSE parse, error propagation, token accounting).
+5. Continue agent execution loops and memory FTS5 integration in agent/.
 6. Full parity audit: hyperharness TUI vs pi-mono reference (snapshot tests).
+
+## Operational Gotchas (2026-12-18 confirmed)
+- git: always -c core.fsmonitor=false; use -uno / targeted paths (llamafile + stable-diffusion.cpp submodule porcelain is broken/slow).
+- Stale index.lock under C:/Users/hyper/workspace/.git/modules/hyperharness/ — only remove after Get-CimInstance Win32_Process PID audit.
+- go build ./... breaks on vendored llamafile (swig) — build ./cmd/... or specific packages.
+- Bash tool intermittently times out AFTER successful output; re-check state instead of retrying blindly.
+- report.md is the live cycle report; report-fixed.md is the frozen cycle-1 archive.
