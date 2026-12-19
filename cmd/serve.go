@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"sync"
+
 	"github.com/robertpelloni/hyperharness/internal/logger"
 	"os"
 	"os/signal"
@@ -12,6 +14,7 @@ import (
 	"github.com/gofiber/websocket/v2"
 	foundationrepomap "github.com/robertpelloni/hyperharness/foundation/repomap"
 	"github.com/robertpelloni/hyperharness/internal/buildinfo"
+	"github.com/robertpelloni/hyperharness/internal/tray"
 	"github.com/robertpelloni/hyperharness/mcp"
 	"github.com/robertpelloni/hyperharness/orchestrator"
 	"github.com/spf13/cobra"
@@ -500,27 +503,90 @@ var serveCmd = &cobra.Command{
 		c := make(chan os.Signal, 1)
 		signal.Notify(c, os.Interrupt, syscall.SIGTERM)
 
-		go func() {
-			defer func() {
-				if r := recover(); r != nil {
-					logger.Log.Sugar().Infof("[Daemon] Recovered from panic: %v", r)
+		const listenAddr = "0.0.0.0:8080"
+
+		var (
+			listenMu  sync.Mutex
+			listening bool
+		)
+
+		startListener := func() error {
+			listenMu.Lock()
+			if listening {
+				listenMu.Unlock()
+				return nil
+			}
+			listening = true
+			listenMu.Unlock()
+			go func() {
+				defer func() {
+					if r := recover(); r != nil {
+						logger.Log.Sugar().Infof("[Daemon] Recovered from panic: %v", r)
+					}
+				}()
+				if err := app.Listen(listenAddr); err != nil {
+					listenMu.Lock()
+					listening = false
+					listenMu.Unlock()
+					logger.Log.Sugar().Errorf("[Server] Error starting server: %v", err)
 				}
 			}()
+			return nil
+		}
 
-			if err := app.Listen("0.0.0.0:8080"); err != nil {
-				logger.Log.Sugar().Fatalf("[Server] Error starting server: %v", err)
+		stopListener := func() error {
+			listenMu.Lock()
+			if !listening {
+				listenMu.Unlock()
+				return nil
 			}
-		}()
+			listening = false
+			listenMu.Unlock()
+			logger.Log.Info("[Server] Gracefully shutting down...")
+			if err := app.Shutdown(); err != nil {
+				logger.Log.Sugar().Infof("[Server] Error shutting down gracefully: %v", err)
+				return err
+			}
+			logger.Log.Info("[Server] Shutdown complete.")
+			return nil
+		}
+
+		if err := startListener(); err != nil {
+			logger.Log.Sugar().Fatalf("[Server] Error starting server: %v", err)
+		}
+
+		useTray, _ := cmd.Flags().GetBool("tray")
+		if useTray {
+			ctl := tray.New(tray.Options{
+				AppName: "HyperHarness",
+				Tooltip: "HyperHarness daemon control",
+				Addr:    listenAddr,
+				Version: buildinfo.Version,
+				OnStart: startListener,
+				OnStop:  stopListener,
+				OnQuit: func() {
+					_ = stopListener()
+					logger.Log.Info("[Server] Tray quit requested; exiting.")
+				},
+			})
+			// Ctrl+C still stops the daemon and tears the tray down.
+			go func() {
+				<-c
+				_ = stopListener()
+				ctl.Quit()
+			}()
+			logger.Log.Info("[Tray] System tray active (Start/Stop/Restart/Quit).")
+			ctl.Run()
+			_ = stopListener()
+			return
+		}
 
 		<-c
-		logger.Log.Info("[Server] Gracefully shutting down...")
-		if err := app.Shutdown(); err != nil {
-			logger.Log.Sugar().Infof("[Server] Error shutting down gracefully: %v", err)
-		}
-		logger.Log.Info("[Server] Shutdown complete.")
+		_ = stopListener()
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(serveCmd)
+	serveCmd.Flags().Bool("tray", false, "Run with a system tray icon (daemon start/stop/restart/quit)")
 }
