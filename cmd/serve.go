@@ -30,12 +30,13 @@ var serveCmd = &cobra.Command{
 		})
 
 		// Strictly handle CORS for Next.js Frontend parity. Origins are read from
-		// HYPERHARNESS_CORS_ORIGINS (comma-separated) and default to the local dev
-		// frontends. A wildcard origin is refused: it would let any website issue
-		// cross-origin requests to this API, including credentialed ones.
+		// HYPERHARNESS_CORS_ORIGINS (comma-separated) and default to the local frontends.
+		// :3200 is the production `next start -p 3200` dashboard (apps/web); :3000/:5173
+		// cover the dev servers. A wildcard origin is refused: it would let any website
+		// issue cross-origin requests to this API, including credentialed ones.
 		allowedOrigins := os.Getenv("HYPERHARNESS_CORS_ORIGINS")
 		if allowedOrigins == "" {
-			allowedOrigins = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+			allowedOrigins = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3200,http://127.0.0.1:3200,http://localhost:5173,http://127.0.0.1:5173"
 		}
 		app.Use(cors.New(cors.Config{
 			AllowOrigins: allowedOrigins,

@@ -59,7 +59,7 @@
 - [x] Daemon hardening and crash recovery (`cmd/serve.go`)
 - [x] Auto-restart logic (`cmd/serve.go`)
 - [x] Comprehensive observability hooks (`cmd/serve.go`, `tui/dashboard.go`)
-- [ ] Resident Desktop System Tray manager (native OS tray icon, server start/stop/status, quick launch)
+- [x] Resident Desktop System Tray manager (native OS tray icon, server start/stop/status, quick launch) — landed f1e1c50b, live `serve --tray` verified 2026-12-20
 - [ ] Unified Consolidated Operator Dashboard (all control surfaces unified into single cohesive layout)
 - [ ] VS Code extension distribution
 - [ ] JetBrains plugin distribution

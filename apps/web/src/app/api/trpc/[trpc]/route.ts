@@ -146,6 +146,12 @@ const LOCAL_COMPAT_RESPONSE_KEYS = {
   'agentMemory.stats': 'agentMemory.stats',
   'shell.getSystemHistory': 'shell.getSystemHistory',
   'serverHealth.check': 'serverHealth.check',
+  // metrics.getStats: the live Fiber control plane has no /api/metrics/stats yet
+  // (the full MetricsService lives in go_submodule_backup). Serve real process
+  // heap/RSS/load from this Node runtime so the dashboard never 502s; event
+  // series stay empty until the service is ported — zeros, not fiction.
+  'metrics.getStats': 'metrics.getStats',
+  'metrics.systemSnapshot': 'metrics.systemSnapshot',
 } as const;
 
 type LocalCompatProcedure = keyof typeof LOCAL_COMPAT_RESPONSE_KEYS;
@@ -815,6 +821,55 @@ async function buildPreferredSavedScriptsList(): Promise<unknown[]> {
   return Array.isArray(scripts) ? scripts : [];
 }
 
+function buildLocalMetricsStats(): unknown {
+  const mem = process.memoryUsage();
+  const load = os.loadavg();
+  return {
+    windowMs: 3600000,
+    totalEvents: 0,
+    counts: {},
+    averages: {
+      memoryHeap: mem.heapUsed,
+      memoryRss: mem.rss,
+      systemLoad: load[0] ?? 0,
+    },
+    counters: {},
+    gauges: {},
+    histograms: {},
+    series: [],
+  };
+}
+
+function buildLocalSystemSnapshot(): unknown {
+  const mem = process.memoryUsage();
+  const cpus = os.cpus();
+  const totalMem = os.totalmem();
+  const freeMem = os.freemem();
+  return {
+    timestamp: Date.now(),
+    process: {
+      heapUsed: mem.heapUsed,
+      heapTotal: mem.heapTotal,
+      rss: mem.rss,
+      external: mem.external,
+      uptimeSeconds: Math.round(process.uptime()),
+      pid: process.pid,
+    },
+    system: {
+      totalMemory: totalMem,
+      freeMemory: freeMem,
+      usedMemory: totalMem - freeMem,
+      memoryUsagePercent: Math.round(((totalMem - freeMem) / totalMem) * 100),
+      cpuCount: cpus.length,
+      cpuModel: cpus[0]?.model ?? 'unknown',
+      loadAvg: os.loadavg(),
+      platform: os.platform(),
+      arch: os.arch(),
+      hostname: os.hostname(),
+    },
+  };
+}
+
 async function buildLocalCompatResponse(req: Request, body?: string): Promise<Response | null> {
   const procedureNames = getProcedureNames(req);
   if (procedureNames.length === 0) {
@@ -898,6 +953,10 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
       crashCount: 0,
       maxAttempts: 0,
     },
+    // Real process numbers from this Node runtime. Event counts/series stay
+    // empty until MetricsService is ported from go_submodule_backup.
+    'metrics.getStats': buildLocalMetricsStats(),
+    'metrics.systemSnapshot': buildLocalSystemSnapshot(),
   };
 
   const compatEntries = procedureNames.map((procedureName, index) => {
