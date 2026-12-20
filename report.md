@@ -163,3 +163,27 @@
 **Blockers:** Muse.ai tab not present in the current Edge window; Playwright MCP was down this tick (CDP used instead). Cron re-armed each tick.
 
 **Files this tick:** `apps/web/src/app/api/prompts/route.ts` (new), `apps/web/src/components/UnbuiltSurface.tsx` (new), 11 placeholder `page.tsx`, `TrafficInspector.tsx`, `api/trpc/[trpc]/route.ts` (syncTargets).
+
+---
+
+## Cycle Report — 2026-12-20 (git telemetry tick)
+
+**What I did:**
+- Cleaned up the `[QA-AUDIT-TEST]` prompt record — `data/prompts.json` is back to `{"prompts":[]}` — **verified**.
+- Replaced the honest-empty `git.getStatus` / `git.getLog` compat fallbacks with **real repo telemetry**: `buildLocalGitStatus()` + `buildLocalGitLog()` in `apps/web/src/app/api/trpc/[trpc]/route.ts`, driven by `execFileSync('git', ...)` against the repo root (reuses the existing `resolveRepoRoot()`).
+- Roundtrip **verified** on the live dashboard after rebuild + restart:
+  - `GET /api/trpc/git.getStatus` ? `{"branch":"main","ahead":0,"behind":0,"staged":[],"unstaged":[],"untracked":[],"conflicted":[],"clean":true}`
+  - `GET /api/trpc/git.getLog` ? real commit list (`98a810d6`, `0dcb92a6`, `3f7d6073` … with authors + ISO dates)
+- Fixed a P1 build trap: the pretty-format separator I first wrote contained literal NUL bytes (`rg` flagged the file as binary). Replaced with ASCII `||GITSEP||` — **verified** clean.
+- Rebuilt `apps/web` (4.2 min, 40 pages) and restarted `next start -p 3200`.
+- Synced `HANDOFF.md`: recorded the `7f44e1cc` ? `3f7d6073` ? `0dcb92a6` ? `98a810d6` chain, the in-progress git-telemetry work, the new cron id (`dff94def`), and the refreshed Next Steps (route-crawl QA + System Tray tick marked done; Muse.ai sweep / One UI audit / remaining telemetry port added).
+- Re-armed the loop cron (it had vanished again) — now `dff94def` (`*/30 * * * *`).
+
+**What is next:**
+1. Muse.ai internal-browser parallel sweep (re-probe `/json/list` for the *Chat — Bobbi* tab).
+2. One UI by Default element audit on consolidated surfaces.
+3. Remaining telemetry port: `metrics` event series, `session.catalog`, testing lab, observability (still honest `source: 'compat-fallback'` empties).
+
+**Blockers:** Muse.ai tab not present in the current Edge window (re-probed this tick). Playwright MCP available again this tick but CDP recipe is the fallback. Cron vanishes between ticks — re-arm every tick.
+
+**Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (git telemetry builders + map entries), `HANDOFF.md` (staleness fix), `report.md` (this append).

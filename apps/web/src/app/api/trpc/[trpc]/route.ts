@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 import { normalizeImportedServerType } from '../../../../lib/mcp-import';
 import { resolveUpstreamBases } from '../../../../lib/trpc-upstream';
@@ -863,6 +864,121 @@ async function buildPreferredSavedScriptsList(): Promise<unknown[]> {
   return Array.isArray(scripts) ? scripts : [];
 }
 
+// ---------------------------------------------------------------------------
+// Local git telemetry (compat fallback for git.getStatus / git.getLog).
+// Real `git log` / `git status --porcelain` output — never fabricated history.
+// ---------------------------------------------------------------------------
+
+interface LocalGitCommit {
+  hash: string;
+  shortHash: string;
+  subject: string;
+  author: string;
+  date: string;
+  body: string;
+}
+
+interface LocalGitStatus {
+  branch: string;
+  ahead: number;
+  behind: number;
+  staged: string[];
+  unstaged: string[];
+  untracked: string[];
+  conflicted: string[];
+  clean: boolean;
+}
+
+/** Run a git command with a short timeout. Returns null on any failure. */
+function runGit(args: string[], timeoutMs = 3000): string | null {
+  try {
+    const out = execFileSync('git', args, {
+      cwd: resolveRepoRoot(),
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+const GIT_PRETTY_SEP = '||GITSEP||';
+
+function buildLocalGitLog(limit = 20): LocalGitCommit[] {
+  const fmt = ['%H', '%h', '%s', '%an', '%aI', '%b'].join(GIT_PRETTY_SEP);
+  const out = runGit(['log', `-n${Math.max(1, Math.min(100, limit))}`, `--pretty=format:${fmt}`]);
+  if (!out) return [];
+  return out
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const parts = line.split(GIT_PRETTY_SEP);
+      return {
+        hash: parts[0] ?? '',
+        shortHash: parts[1] ?? '',
+        subject: parts[2] ?? '',
+        author: parts[3] ?? '',
+        date: parts[4] ?? '',
+        body: (parts[5] ?? '').trim(),
+      };
+    })
+    .filter((c) => c.hash.length > 0);
+}
+
+function buildLocalGitStatus(): LocalGitStatus {
+  const branch = (runGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'unknown').trim();
+
+  // ahead/behind vs origin/<branch>; falls back to 0/0 if no upstream is set.
+  let ahead = 0;
+  let behind = 0;
+  const ab = runGit(['rev-list', '--left-right', '--count', `HEAD...@{upstream}`]);
+  if (ab) {
+    const m = ab.trim().split(/\s+/);
+    if (m.length >= 2) {
+      ahead = Number.parseInt(m[0] ?? '0', 10) || 0;
+      behind = Number.parseInt(m[1] ?? '0', 10) || 0;
+    }
+  }
+
+  const staged: string[] = [];
+  const unstaged: string[] = [];
+  const untracked: string[] = [];
+  const conflicted: string[] = [];
+
+  // -uno hides untracked-as-unstaged noise from submodules; we collect ?? separately.
+  const porcelain = runGit(['status', '--porcelain', '-uall']);
+  if (porcelain) {
+    for (const line of porcelain.split('\n')) {
+      if (!line || line.length < 4) continue;
+      const code = line.slice(0, 2);
+      const file = line.slice(3).trim();
+      if (code === '??') {
+        untracked.push(file);
+      } else if (code === 'AA' || code === 'DD' || code === 'UU' || code === 'AU' || code === 'UA' || code === 'DU' || code === 'UD') {
+        conflicted.push(file);
+      } else {
+        if (code[0] && code[0] !== ' ' && code[0] !== '?') staged.push(file);
+        if (code[1] && code[1] !== ' ' && code[1] !== '?') unstaged.push(file);
+      }
+    }
+  }
+
+  return {
+    branch,
+    ahead,
+    behind,
+    staged,
+    unstaged,
+    untracked,
+    conflicted,
+    clean: staged.length === 0 && unstaged.length === 0 && untracked.length === 0 && conflicted.length === 0,
+  };
+}
+
 function buildLocalMetricsStats(): unknown {
   const mem = process.memoryUsage();
   const load = os.loadavg();
@@ -1018,16 +1134,9 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'commands.list': [],
     'council.listSessions': [],
     'directorConfig.get': {},
-    'git.getStatus': {
-      available: false,
-      source: 'compat-fallback',
-      staged: [],
-      modified: [],
-      untracked: [],
-      ahead: 0,
-      behind: 0,
-    },
-    'git.getLog': { commits: [], source: 'compat-fallback' },
+    // Real repo telemetry from local `git status --porcelain` / `git log`.
+    'git.getStatus': buildLocalGitStatus(),
+    'git.getLog': buildLocalGitLog(20),
     'logs.list': [],
     'logs.summary': { total: 0, byLevel: {}, source: 'compat-fallback' },
     'mcp.getWorkingSetEvictionHistory': [],

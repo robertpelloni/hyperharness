@@ -1,21 +1,30 @@
-﻿# Handoff Document
+# Handoff Document
 
 ## Current Session Summary
 
-- **Loop tick 2026-12-20 (cycle report in report.md)**: feature-branch reconciliation verified complete; StreamChat unit tests verified green; apps/web root `/` 404 fixed with redirect to `/dashboard`; VERSION drift reconciled to `0.5.0-alpha.7`.
+- **Loop tick 2026-12-20 (later)**: dead-nav / prompts-API / inspector-WS defect batch landed and pushed. See commit chain below.
+- **Commit chain (all pushed to origin/main 2026-12-20):**
+  - `98a810d6` — *fix(web): kill dead nav 404s with honest UnbuiltSurface pages; add /api/prompts store; opt-in inspector WS*. 11 UnbuiltSurface placeholder routes; file-backed `GET/POST /api/prompts` (`data/prompts.json`); TrafficInspector WS made opt-in (no more default-`:4000` console error).
+  - `0dcb92a6` — *fix(web): local tRPC compat fallbacks for 36 unmapped dashboard reads*. Full 59-procedure curl sweep 200.
+  - `3f7d6073` — *fix(web+api): CORS allow dashboard :3200; metrics.getStats local fallback*. Real Node heap/RSS/load.
+  - `7f44e1cc` — root `/` 307 → `/dashboard`; VERSION sync.
+- **This tick (in progress):** real git telemetry for `git.getStatus` / `git.getLog` in the tRPC compat layer (`apps/web/src/app/api/trpc/[trpc]/route.ts`) — `buildLocalGitStatus()` / `buildLocalGitLog()` via `execFileSync('git', …)`. Replacing the old honest-empty fallbacks that returned `{available:false}` / `{commits:[]}`.
 - **PROMPT ADOPTION v3 (2026-12-18)**: prompt-cycle.txt is canonical builder prompt v3 (One UI by Default, Robert Dec 18 FINAL 22:41), SHA-256 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340.
-- **System Tray Landed (f1e1c50b)**: internal/tray wired into `serve --tray`. Live: `hyperharness.exe serve --tray` pid was running, `GET :8080/health` -> `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` (verified 2026-12-20).
-- **Loop armed**: cron job `fd37e322` `*/30 * * * *` (user asked 29m, rounded to 30m).
+- **System Tray Landed (f1e1c50b)**: internal/tray wired into `serve --tray`. Live: `hyperharness.exe serve --tray` running; `GET :8080/health` -> `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` (verified 2026-12-20).
+- **Loop armed**: cron job `dff94def` `*/30 * * * *` (user asked 29m, rounded to 30m). **Cron jobs vanish between ticks — re-arm and confirm with `cron list` every tick.**
 
 ## Next Steps for Successor Models / Turns
 
 1. One UI by Default audit of apps/web against Robert Dec 18 FINAL 22:41 ruling (no hidden Advanced mode) — 25 dashboard routes exist under `/dashboard/**`.
-2. Full route crawl QA on `:3200` via Playwright MCP or Edge CDP `:9222` (console errors, 4xx/5xx, dead controls).
+2. ~~Full route crawl QA on `:3200`~~ **DONE 2026-12-20**: raw CDP WebSocket crawl, 35 routes → 34/35 then 8/8 focused OK after the dead-link/prompts/inspector fixes. Playwright MCP was down; recipe is in the checkpoint §7.
 3. Staged upstream reconciliation for forked CLI submodules — litellm 140 vs 20,984 upstream (do NOT blind rebase; guardrail: two repo wipes). Also amazon-q-developer-cli 583, auggie 128, llm-cli 57, mistral-vibe 11.
 4. Duplicate StreamChat implementations: `llm/providers.go` vs `internal/ai/llm.go` — merge duplicate code paths.
 5. Continue agent execution loops and memory FTS5 integration in agent/.
 6. Full parity audit: hyperharness TUI vs pi-mono reference (snapshot tests).
-7. ROADMAP Phase 6 still lists System Tray unchecked — tick it (landed f1e1c50b).
+7. ~~ROADMAP Phase 6 System Tray~~ **TICKED** (landed `f1e1c50b`, ROADMAP updated in `3f7d6073`).
+8. **Muse.ai parallel sweep** — still not dispatched; re-probe `/json/list` for the `*(N) Chat — Bobbi*` tab before posting.
+9. **One UI by Default audit** of apps/web against Robert Dec 18 FINAL 22:41 (no hidden Advanced mode).
+10. **Real telemetry port** — MetricsService / session.catalog still return honest `source: 'compat-fallback'` empties. Real git telemetry landed this tick; the rest is next.
 
 ## Operational Gotchas (2026-12-18 confirmed, 2026-12-20 reconfirmed)
 - git: always `-c core.fsmonitor=false`; use `-uno` / targeted paths (llamafile + stable-diffusion.cpp submodule porcelain is broken/slow).
