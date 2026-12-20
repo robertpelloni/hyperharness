@@ -39,7 +39,7 @@
 - [ ] Replace remaining stub tool handlers with production implementations (verify via /tools)
 - [ ] Sub-agent permission model enforcement in debate + council flows
 - [ ] Verify dashboard unified single-page control plane against Pi-Mono reference
-- [ ] One UI by Default audit (Robert Dec 18 FINAL 22:41) against apps/web surfaces — no Simple/Advanced splits unless ruled per surface
+- [x] One UI by Default audit (Robert Dec 18 FINAL 22:41) against apps/web surfaces — **done 2026-12-20**. Found the uiparity `parity|enhanced` mode was a blanket tier gate hiding 10/27 nav routes (Director, Audit, Tests, Inspector, Chronicle, Council, Command Center, Context, Submodules) behind `state.visible`. Fixed: `Navigation.tsx` now renders `state.all` (nothing gated). ParitySwitch removed from nav (it became a no-op control = Zero-Ambiguity violation). Engine tier metadata kept as competitive-audit catalog only. **Open question for Robert:** is the parity/enhanced mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide.
 
 ## Known Test Gaps
 - Full go test ./... exceeds 300s from cold cache (many packages); run per-package in CI sharding

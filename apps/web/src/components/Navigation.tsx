@@ -2,18 +2,17 @@
 
 // Navigation — the live dashboard sidebar/topbar, driven by the uiparity engine.
 //
-// Unlike the archived static nav (which hardcoded CORE_NAV_ITEMS /
-// LABS_NAV_ITEMS), this renders from GET /uiparity/{surface}/nav: the engine is
-// the source of truth for which routes show and in what order. The ParitySwitch
-// flips parity<->enhanced, and because visibility comes from the same state
-// object the nav re-renders automatically — parity shows only competitor-
-// equivalent routes; enhanced reveals our distinctive ones (council, director,
-// chronicle, ...).
+// One UI by Default (Robert Dec 18 2026 22:41 FINAL): the nav renders the FULL
+// `all` set regardless of parity mode. Organize with groups + ordering —
+// organizing is not hiding. The uiparity engine still records tier
+// (parity|enhancement|unique) as competitive-audit metadata, but that metadata
+// must never gate nav visibility: a blanket mode system or tier gate is
+// exactly what the ruling forbids. If a specific surface ever gets a
+// case-by-case ruled exception, it lives on that surface — not here.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUIParity, type UINavItem } from "@/hooks/useUIParity";
-import { ParitySwitch } from "@/components/ParitySwitch";
 
 const GROUP_TITLES: Record<string, string> = {
     core: "",
@@ -44,7 +43,9 @@ export function Navigation() {
     const isActive = (route: string) =>
         route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(route + "/");
 
-    const items = state?.visible ?? [];
+    // One UI: always the complete set. `all` is the union of visible+hidden and
+    // carries the engine's curated group+order, so organization still applies.
+    const items = state?.all ?? [];
     const groups = groupItems(items);
 
     return (
@@ -111,7 +112,6 @@ export function Navigation() {
                         {items.length} routes
                     </span>
                 )}
-                <ParitySwitch parity={parity} />
             </div>
         </nav>
     );
