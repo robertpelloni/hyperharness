@@ -1,4 +1,4 @@
-﻿# HyperHarness TODO
+# HyperHarness TODO
 
 ## Phase 5: Production Refinement
 - [x] Implement actual LLM summarization for context compaction
@@ -34,10 +34,8 @@
   - auggie 128 local commits ahead
   - llm-cli 57 local commits ahead
   - mistral-vibe 11 local commits ahead
-- [ ] Reconcile feature branches into main (named in report.md 2026-12-18):
-  - feat/port-ai-harnesses-to-go-v0.4.4-... (ahead 51)
-  - jules-5435997250800630192-a18374ec (ahead 4 / behind 7)
-- [ ] Add unit tests for provider StreamChat callback paths (SSE parse, error propagation, token accounting)
+- [x] Reconcile feature branches into main (verified 2026-12-19: both branches fully merged, 0 ahead of main; feat/... is 109 behind, jules-5435997250800630192 is 105 behind — no stranded work)
+- [x] Add unit tests for provider StreamChat callback paths (SSE parse, error propagation, token accounting) — internal/ai/llm_test.go + llm/providers_test.go, both packages PASS (2026-12-19)
 - [ ] Replace remaining stub tool handlers with production implementations (verify via /tools)
 - [ ] Sub-agent permission model enforcement in debate + council flows
 - [ ] Verify dashboard unified single-page control plane against Pi-Mono reference

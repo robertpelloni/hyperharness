@@ -1,47 +1,97 @@
-﻿# Fleet Agent Report — hyperharness
+# Fleet Agent Report — hyperharness
 
 **Project:** C:\Users\hyper\workspace\hyperharness
 **Canonical prompt:** prompt-cycle.txt (builder prompt v3)
-**v3 SHA-256:** 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340 (verified this pass, 13,446 bytes)
-**Prior report:** report-fixed.md (cycle 1 catch-up, 2026-12-12)
+**v3 SHA-256:** 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340
+**Prior report:** report-fixed.md (cycle 1 archive) + prior report.md (2026-12-18 prompt adoption)
+**This cycle:** 2026-12-20 loop tick (cron fd37e322)
 
 ---
 
-## PROMPT ADOPTION v3 TRANSITION — 2026-12-18 (this cycle)
+## 1. Portfolio & Consensus Log
 
-### 1. GET CAUGHT UP — DONE (verified)
-- report-fixed.md read in full: HyperHarness Go control plane, VERSION 0.5.0-alpha.7, 52+ vendored harness submodules, uiparity framework, dashboard scaffold wave was in flight.
-- HEAD at catch-up start: e8a24144 feat(web): land dashboard scaffold wave, tests+build gate green — the previously in-flight web/dashboard wave has since landed (verified in git log).
-- HANDOFF.md / TODO.md / MEMORY.md / VERSION read. Open Phase 6/7 items: tray daemon, submodule upstream reconciliation (litellm 140 / amazon-q 583 / auggie 128 / llm-cli 57 / mistral-vibe 11), StreamChat tests, stub handlers, TUI parity audit.
-- Owner directives consumed: PROMPT ADOPTION v2 + Dec 18 BUILDER PROMPT ADOPTION v3 (caught-up.done reset; One UI by Default ruling 22:41 is governing).
+**Tier 1 (Core / High-Urgency)**
+- apps/web unified control plane (`:3200`) — parity-first One UI, route integrity
+- hyperharness Go control plane (`:8080`) — daemon health, tray lifecycle
 
-### 2. SYNC MERGE — DONE (verified)
-- Stale index.lock at C:/Users/hyper/workspace/.git/modules/hyperharness/index.lock cleared after PID audit (live git PIDs were all on Chamber.Law/snapshot — none held this repo lock).
-- Landed f1e1c50b: feat(tray): wire system tray daemon into serve --tray (v0.5.0-alpha.7) — internal/tray/{icon,tray,tray_test}.go + cmd/serve.go --tray flag + go.mod/go.sum (fyne.io/systray). Tests: go test ./internal/tray PASS (0.23s). go build ./cmd/... PASS. Closes TODO Phase 6.1 / HANDOFF next-step 1.
-- Merged origin/main (ce105087 et al., 6 commits) as 52bfa803: BUILDER-PROMPT.md + prompts.txt added. Clean ort merge, no conflicts.
-- prompts.txt on disk is CRLF (13,270 B); LF-normalized form is 13,170 B / SHA eadb1ac0... = canonical v2. v3 applied on top to prompt-cycle.txt (SHA 33c2adec... verified).
-- Excluded from commit (noise): hyperharness.exe, llamafile submodule pointer, .pi/tasks json, apps/web/.next/**, .playwright-mcp/**.
-- Feature branches observed (not force-merged this cycle):
-  - feat/port-ai-harnesses-to-go-v0.4.4-9109580924525864506 — ahead 51 of origin
-  - jules-5435997250800630192-a18374ec — ahead 4 / behind 7
-  - 2 dependabot branches with origin gone
-  - Named, not stranded: reconcile in next cycle (merge valid work into main or re-merge main into them).
-- No conflicts to escalate to Robert.
+**Tier 2 (Active Supporting)**
+- Provider StreamChat test coverage
+- Git/branch hygiene
 
-### 3. BUILDER LOOP — ENTERING NEXT CYCLE
-- prompt-cycle.txt is now the canonical builder prompt v3 (One UI by Default).
-- Cron loop armed: job b4334177, */30 * * * * (user asked 29m; rounded to 30m so fires stay evenly spaced).
-- Ruling in force: One UI by Default (Robert Dec 18 FINAL 22:41) — one interface, nothing hidden under Advanced; Simple/Advanced splits only case-by-case per surface, ruled by Robert; never a blanket mode system or feature-flag gate.
+**Tier 3 (Long-Horizon, baseline slice kept warm)**
+- Submodule upstream reconciliation (litellm / amazon-q / auggie / llm-cli / mistral-vibe)
+- TUI vs pi-mono parity audit
+- Agent execution loops + memory FTS5
+
+**Consensus:** Muse.ai tab present on Edge CDP `:9222` (id `EE897E7EA8142733D08C9FD3F72E68DA`, "Chat — Bobbi"). No architectural pivot this cycle, so no multi-model debate was required. Consensus remains advisory; Robert decides.
+
+**Scope gate respected:** no new/staging repos given build cycles.
 
 ---
 
-## Claim labels used above
-- verified = checked live this pass
-- reported = from report-fixed.md / HANDOFF.md (prior session word)
-- proposed = next-cycle plan
-- unknown = not measured this pass
+## 2. Coverage & Defect Triage
+
+| Surface | Result | Label |
+|---|---|---|
+| `GET :8080/health` | 200 `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` | **verified** |
+| `GET :3200/` before fix | 404 (no root `page.tsx`) | **verified** |
+| `GET :3200/` after fix | 307 → `http://127.0.0.1:3200/dashboard` | **verified** |
+| `GET :3200/dashboard` | 200 | **verified** |
+| `go test ./internal/ai/` | PASS (0.176s) | **verified** |
+| `go test ./llm/` | PASS (0.416s) | **verified** |
+| `pnpm build` apps/web | exit 0 (build warnings only) | **verified** |
+| Feature branches vs main | feat/port-ai-harnesses 0 ahead/109 behind; jules-5435997250800630192 0 ahead/105 behind; both `--merged main` | **verified** |
+| Edge CDP `:9222` target list | reachable; Muse.ai + HyperNexus + RealEstateCRM tabs present (user tabs untouched) | **verified** |
+| Full dashboard route crawl (25 routes) | not executed this tick | **unknown** |
+| Muse.ai parallel browser sweep | not dispatched this tick | **unknown** |
+
+### P0
+- None.
+
+### P1 (fixed this cycle)
+1. **apps/web root `/` returned 404** — no `src/app/page.tsx`. First-time users hit a dead end (violates Zero-Ambiguity Affordances). **Fix:** added `apps/web/src/app/page.tsx` that redirects to `/dashboard`. Rebuilt, restarted `next start -p 3200` (pid 51788). **Re-verified:** 307 → `/dashboard`, then `/dashboard` 200.
+
+### P2 (fixed this cycle)
+2. **VERSION drift** — canonical `VERSION` file + `internal/buildinfo` = `0.5.0-alpha.7`, but `VERSION.md` said `0.5.0-alpha.1`, `README.md` said `0.5.0-alpha.5`, `DEPLOY.md` said `0.5.0-alpha.6`/`alpha.5`. **Fix:** all three synced to `0.5.0-alpha.7`.
+
+### P2 (open)
+3. **Duplicate StreamChat implementations** — `llm/providers.go` and `internal/ai/llm.go` both implement the full provider set. Merge candidates per "aggressively merge duplicate code paths".
+4. **ROADMAP Phase 6** still lists System Tray as unchecked; it landed in f1e1c50b (TODO already ticked).
+5. **Port 3000 is NOT this project** — it is `coreconsole` (AI CRM, basePath `/aicrm`). Hyperharness web is **:3200**. Do not QA 3000 as hyperharness.
+
+---
+
+## 3. Operational Status & Next Steps
+
+**Working (verified live):**
+- `hyperharness.exe serve --tray` running; health endpoint green on `:8080`.
+- apps/web production build serves 25 dashboard routes; root redirect live on `:3200`.
+- StreamChat unit tests green in both `internal/ai` and `llm`.
+- Loop armed: `fd37e322` `*/30 * * * *`.
+
+**Not running / not done:**
+- Full E2E route crawl + dual-agent (Edge CDP + Muse.ai) sweep — next tick.
+- Submodule upstream reconciliation — long-horizon, staged strategy required (litellm guardrail: two prior repo wipes).
+- One UI by Default audit of the 25 `/dashboard/**` surfaces.
+
+**Immediate next actions:**
+1. Playwright/CDP route crawl of `:3200/dashboard/**` (console/network defects).
+2. One UI by Default audit vs Robert Dec 18 FINAL 22:41.
+3. Deduplicate StreamChat (`llm/` vs `internal/ai/`).
+4. Tick ROADMAP tray item; keep VERSION strings single-sourced.
+
+**Blockers requiring Robert:** none this cycle.
+
+---
+
+## Claim labels
+- **verified** = checked live this pass
+- **reported** = prior session word
+- **proposed** = next-step plan
+- **unknown** = not measured this pass
 
 ## Operational notes
-- git on this box: always pass -c core.fsmonitor=false; submodule porcelain status is slow/broken on llamafile + stable-diffusion.cpp — use -uno and targeted paths.
-- go build ./... breaks on vendored llamafile (swig) — build ./cmd/... or specific packages.
-- Bash tool intermittently times out after successful output on this host; commands themselves complete — re-check state rather than retry blindly.
+- git: always `-c core.fsmonitor=false`; submodule porcelain slow on llamafile + stable-diffusion.cpp — use `-uno` / targeted paths.
+- `go build ./...` breaks on vendored llamafile (swig) — build `./cmd/...`.
+- Hyperharness web = **:3200**; control plane = **:8080**; :3000 = coreconsole (different project).
+- Canonical version: `VERSION` file + `internal/buildinfo/buildinfo.go`.

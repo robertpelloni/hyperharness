@@ -1,4 +1,4 @@
-# Deployment Instructions - Borg / HyperHarness v0.5.0-alpha.6
+# Deployment Instructions - Borg / HyperHarness v0.5.0-alpha.7
 
 ## Build Requirements
 - Go >= 1.24
@@ -12,7 +12,7 @@ To build both `hypercode` and `hyperharness` binaries with version string inject
 
 Or manually with Go:
 ```bash
-go build -ldflags="-s -w -X github.com/robertpelloni/hyperharness/internal/buildinfo.Version=0.5.0-alpha.5" -o hypercode .
+go build -ldflags="-s -w -X github.com/robertpelloni/hyperharness/internal/buildinfo.Version=0.5.0-alpha.7" -o hypercode .
 cp -f hypercode hyperharness
 ```
 

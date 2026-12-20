@@ -2,7 +2,7 @@
 
 HyperHarness is a Go control plane for AI development harnesses: the goal is a single local-first substrate that exposes the tool surface of the popular AI coding harnesses (Claude Code, Codex, Aider, and 15+ others) through one binary — with a TUI dashboard, session continuity, MCP tooling, and knowledge-base ingest. The binary is called `hypercode`.
 
-Version **0.5.0-alpha.5** (see `VERSION`) — alpha; interfaces are still moving.
+Version **0.5.0-alpha.7** (see `VERSION`) — alpha; interfaces are still moving.
 
 ## Status
 

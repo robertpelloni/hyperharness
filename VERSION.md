@@ -1,2 +1,2 @@
-0.5.0-alpha.1
-# Version 0.5.0-alpha.1
+0.5.0-alpha.7
+# Version 0.5.0-alpha.7
