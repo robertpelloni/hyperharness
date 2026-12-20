@@ -3,8 +3,8 @@
 **Project:** C:\Users\hyper\workspace\hyperharness
 **Canonical prompt:** prompt-cycle.txt (builder prompt v3)
 **v3 SHA-256:** 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340
-**Prior report:** report-fixed.md (cycle 1 archive) + prior report.md (2026-12-18 prompt adoption)
-**This cycle:** 2026-12-20 loop tick (cron fd37e322)
+**Prior report:** report-fixed.md (cycle 1 archive)
+**This cycle:** 2026-12-20 loop ticks (commits `7f44e1cc`, `3f7d6073`)
 
 ---
 
@@ -12,18 +12,20 @@
 
 **Tier 1 (Core / High-Urgency)**
 - apps/web unified control plane (`:3200`) — parity-first One UI, route integrity
-- hyperharness Go control plane (`:8080`) — daemon health, tray lifecycle
+- hyperharness Go control plane (`:8080`) — daemon health, tray lifecycle, CORS
 
 **Tier 2 (Active Supporting)**
 - Provider StreamChat test coverage
 - Git/branch hygiene
+- tRPC compat fallback surface
 
 **Tier 3 (Long-Horizon, baseline slice kept warm)**
 - Submodule upstream reconciliation (litellm / amazon-q / auggie / llm-cli / mistral-vibe)
 - TUI vs pi-mono parity audit
 - Agent execution loops + memory FTS5
+- Port MetricsService from `go_submodule_backup` into live Fiber
 
-**Consensus:** Muse.ai tab present on Edge CDP `:9222` (id `EE897E7EA8142733D08C9FD3F72E68DA`, "Chat — Bobbi"). No architectural pivot this cycle, so no multi-model debate was required. Consensus remains advisory; Robert decides.
+**Consensus:** Muse.ai tab present on Edge CDP `:9222` (id `EE897E7EA8142733D08C9FD3F72E68DA`). No architectural pivot, so no multi-model debate required. Consensus advisory; Robert decides.
 
 **Scope gate respected:** no new/staging repos given build cycles.
 
@@ -34,64 +36,101 @@
 | Surface | Result | Label |
 |---|---|---|
 | `GET :8080/health` | 200 `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` | **verified** |
-| `GET :3200/` before fix | 404 (no root `page.tsx`) | **verified** |
-| `GET :3200/` after fix | 307 → `http://127.0.0.1:3200/dashboard` | **verified** |
+| `GET :3200/` | 307 → `/dashboard` | **verified** |
 | `GET :3200/dashboard` | 200 | **verified** |
-| `go test ./internal/ai/` | PASS (0.176s) | **verified** |
-| `go test ./llm/` | PASS (0.416s) | **verified** |
-| `pnpm build` apps/web | exit 0 (build warnings only) | **verified** |
-| Feature branches vs main | feat/port-ai-harnesses 0 ahead/109 behind; jules-5435997250800630192 0 ahead/105 behind; both `--merged main` | **verified** |
-| Edge CDP `:9222` target list | reachable; Muse.ai + HyperNexus + RealEstateCRM tabs present (user tabs untouched) | **verified** |
-| Full dashboard route crawl (25 routes) | not executed this tick | **unknown** |
-| Muse.ai parallel browser sweep | not dispatched this tick | **unknown** |
+| `GET :3200/dashboard/metrics` | 200, cards render (Heap/RSS/Load) | **verified** |
+| `GET /api/trpc/metrics.getStats` | 200 JSON with real process numbers | **verified** |
+| CORS preflight `Origin: 127.0.0.1:3200` | `Access-Control-Allow-Origin` present | **verified** |
+| Browser console on `/dashboard` | 0 errors (post-CORS fix) | **verified** |
+| Browser console on `/dashboard/metrics` | 0 errors (post-fallback fix) | **verified** |
+| `go test ./internal/ai/` + `./llm/` | both PASS | **verified** |
+| `pnpm build` apps/web | exit 0, 25 routes | **verified** |
+| Feature branches vs main | both 0 ahead, fully merged | **verified** |
+| Edge CDP `:9222` | reachable; user tabs untouched | **verified** |
+| Full 25-route crawl (all pages) | partial (dashboard, mcp, health, metrics) | **partial** |
+| Muse.ai parallel browser sweep | not dispatched | **unknown** |
 
 ### P0
 - None.
 
 ### P1 (fixed this cycle)
-1. **apps/web root `/` returned 404** — no `src/app/page.tsx`. First-time users hit a dead end (violates Zero-Ambiguity Affordances). **Fix:** added `apps/web/src/app/page.tsx` that redirects to `/dashboard`. Rebuilt, restarted `next start -p 3200` (pid 51788). **Re-verified:** 307 → `/dashboard`, then `/dashboard` 200.
+1. **apps/web root `/` returned 404** — no `src/app/page.tsx`. **Fix** (`7f44e1cc`): redirect to `/dashboard`. **Re-verified:** 307 → `/dashboard`.
+2. **CORS blocked uiparity nav** — dashboard on `:3200` fetched `:8080/api/v1/uiparity/web/nav`; default allow-list only had `:3000`/`:5173`. **Fix** (`3f7d6073`): added `http://localhost:3200,http://127.0.0.1:3200` to `HYPERHARNESS_CORS_ORIGINS` default in `cmd/serve.go`. **Re-verified:** header present, 0 console errors.
+3. **`/dashboard/metrics` 502 storm** — `metrics.getStats` not served by any tRPC upstream (live Fiber has no `/api/metrics/stats`; full MetricsService sits in `go_submodule_backup`). Page stuck on "Loading metrics...". **Fix** (`3f7d6073`): local compat fallback returning real Node process heap/RSS/load. **Re-verified:** 200 JSON, page renders Total Events / Heap / RSS / System Load, 0 console errors.
 
 ### P2 (fixed this cycle)
-2. **VERSION drift** — canonical `VERSION` file + `internal/buildinfo` = `0.5.0-alpha.7`, but `VERSION.md` said `0.5.0-alpha.1`, `README.md` said `0.5.0-alpha.5`, `DEPLOY.md` said `0.5.0-alpha.6`/`alpha.5`. **Fix:** all three synced to `0.5.0-alpha.7`.
+4. **VERSION drift** — `VERSION.md`/`README`/`DEPLOY` disagreed with canonical `0.5.0-alpha.7`. **Fix** (`7f44e1cc`): all synced.
+5. **ROADMAP Phase 6 tray item stale** — landed f1e1c50b. **Fix** (`3f7d6073`): ticked.
 
 ### P2 (open)
-3. **Duplicate StreamChat implementations** — `llm/providers.go` and `internal/ai/llm.go` both implement the full provider set. Merge candidates per "aggressively merge duplicate code paths".
-4. **ROADMAP Phase 6** still lists System Tray as unchecked; it landed in f1e1c50b (TODO already ticked).
-5. **Port 3000 is NOT this project** — it is `coreconsole` (AI CRM, basePath `/aicrm`). Hyperharness web is **:3200**. Do not QA 3000 as hyperharness.
+6. **Duplicate StreamChat** — `llm/providers.go` vs `internal/ai/llm.go`.
+7. **MetricsService not live** — port from `go_submodule_backup/internal/metrics` into Fiber; event series currently empty by design (zeros, not fiction).
+8. **Port 3000 is coreconsole, not this project** — hyperharness web is **:3200**.
 
 ---
 
 ## 3. Operational Status & Next Steps
 
 **Working (verified live):**
-- `hyperharness.exe serve --tray` running; health endpoint green on `:8080`.
-- apps/web production build serves 25 dashboard routes; root redirect live on `:3200`.
-- StreamChat unit tests green in both `internal/ai` and `llm`.
-- Loop armed: `fd37e322` `*/30 * * * *`.
+- `hyperharness.exe serve --tray` on `:8080` (restarted pid 92576 after CORS fix).
+- apps/web on `:3200` (pid 50196) — root redirect, CORS, metrics fallback all live.
+- StreamChat unit tests green.
+- Loop armed.
 
-**Not running / not done:**
-- Full E2E route crawl + dual-agent (Edge CDP + Muse.ai) sweep — next tick.
-- Submodule upstream reconciliation — long-horizon, staged strategy required (litellm guardrail: two prior repo wipes).
-- One UI by Default audit of the 25 `/dashboard/**` surfaces.
+**Not done:**
+- Remaining ~20 dashboard routes not crawled this tick.
+- Muse.ai dual-agent sweep.
+- One UI by Default audit of the 25 surfaces.
+- Submodule upstream reconciliation (long-horizon).
 
 **Immediate next actions:**
-1. Playwright/CDP route crawl of `:3200/dashboard/**` (console/network defects).
+1. Finish route crawl of `/dashboard/{audit,billing,chronicle,command,context,council,director,integrations,library,logs,mcp/*,memory,prompts,session,submodules,tests}`.
 2. One UI by Default audit vs Robert Dec 18 FINAL 22:41.
-3. Deduplicate StreamChat (`llm/` vs `internal/ai/`).
-4. Tick ROADMAP tray item; keep VERSION strings single-sourced.
+3. Port MetricsService to live Fiber (replaces empty-series fallback).
 
-**Blockers requiring Robert:** none this cycle.
+**Blockers requiring Robert:** none.
 
 ---
 
 ## Claim labels
 - **verified** = checked live this pass
+- **partial** = some routes/surfaces checked, not all
 - **reported** = prior session word
 - **proposed** = next-step plan
 - **unknown** = not measured this pass
 
 ## Operational notes
-- git: always `-c core.fsmonitor=false`; submodule porcelain slow on llamafile + stable-diffusion.cpp — use `-uno` / targeted paths.
+- git: always `-c core.fsmonitor=false`; `-uno` / targeted paths for submodules.
 - `go build ./...` breaks on vendored llamafile (swig) — build `./cmd/...`.
-- Hyperharness web = **:3200**; control plane = **:8080**; :3000 = coreconsole (different project).
+- Hyperharness web = **:3200**; control plane = **:8080**; :3000 = coreconsole.
 - Canonical version: `VERSION` file + `internal/buildinfo/buildinfo.go`.
+- `next build` is slow (~2–3 min); run detached and poll — bash timeout is not failure.
+
+---
+
+## Cycle report — 2026-12-20 (loop tick, post-`3f7d6073`)
+
+**What I did (verified):**
+- **Root-caused the tRPC 502 class:** nothing listens on any configured upstream (`:3100/:4001/:3847/:3001` all dead; `:4000` is the out-of-scope python listener). Every dashboard read without a local compat entry returned `502 TRPC_UPSTREAM_UNAVAILABLE`.
+- **Baseline sweep (verified):** 58 load-time `useQuery` procedures probed on live `:3200` — **22 OK / 35 502**. The 35 failures matched exactly the procedures missing from `LOCAL_COMPAT_RESPONSE_KEYS`.
+- **Fix (shipped this tick):** extended `apps/web/src/app/api/trpc/[trpc]/route.ts` compat maps with **36 procedures** (35 dashboard reads + root-level `getTaskStatus`). Honest empty/degraded shapes only (`[]` / `{ status: 'unavailable' }` / real process numbers already in `metrics.getStats`). Header `x-hypercode-trpc-compat: local-dashboard-fallback` marks every fallback body. No fabricated activity.
+- **Post-fix sweep (verified):** **59/59 procedures return 200** (all compat-marked). `session.catalog` → `[]`, `getTaskStatus` → idle shape, `autonomy.getLevel` → `"unknown"` string (matches `normalizeDirectorAutonomyLevel`).
+- **Browser (verified, Playwright):** `/dashboard/session` renders full page (Execution Session Control, Auto-Drive PAUSED, 0/0 sessions, 0 console errors). `/dashboard/tests`, `/dashboard/logs`, `/dashboard/billing`, `/dashboard/chronicle` all render real headings, 0 console errors.
+- **Director page (partial):** was logging 2× `502 getTaskStatus`. After fix, SSR HTML shows honest IDLE / "No active tasks." / autonomy "unknown". Playwright MCP timed out before the live console re-check — **browser console re-verify pending**.
+
+**Claim labels:**
+- 59/59 tRPC reads 200 — **verified** (curl sweep post-deploy)
+- session/tests/logs/billing/chronicle 0 console errors — **verified** (Playwright)
+- director 0 console errors — **unknown** (Playwright down mid-check; API 200 verified)
+- Full route crawl complete — **partial** (home/mcp/health/metrics/session/tests/logs/billing/chronicle/director done; memory/context/audit/council/library/integrations/prompts/submodules/mcp/* remaining)
+- Muse.ai parallel sweep — **unknown** (not dispatched this tick)
+
+**What is next:**
+1. Finish route crawl on remaining `/dashboard/**` pages (Playwright reconnect).
+2. Muse.ai internal-browser parallel sweep.
+3. Replace compat empties with real control-plane telemetry where the Go Fiber plane can host it (`metrics`, `git`, `session.catalog`) — keep `source: 'compat-fallback'` honest markers until then.
+4. One UI by Default element audit on the consolidated dashboard surfaces.
+
+**Blockers:** Playwright MCP timed out mid-tick. Cron jobs vanish between ticks (re-armed `8061c69d`).
+
+**Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (+87 lines, compat maps).
