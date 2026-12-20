@@ -3,12 +3,17 @@ import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 
 import { normalizeImportedServerType } from '../../../../lib/mcp-import';
 import { resolveUpstreamBases } from '../../../../lib/trpc-upstream';
 
 export const runtime = 'nodejs';
+
+// Async exec only â€” execFileSync blocks the Next.js event loop and stalls every
+// in-flight request whenever a child process is slow under load.
+const execFileAsync = promisify(execFile);
 
 function resolveRepoRoot(): string {
   const candidates = [
@@ -150,12 +155,12 @@ const LOCAL_COMPAT_RESPONSE_KEYS = {
   // metrics.getStats: the live Fiber control plane has no /api/metrics/stats yet
   // (the full MetricsService lives in go_submodule_backup). Serve real process
   // heap/RSS/load from this Node runtime so the dashboard never 502s; event
-  // series stay empty until the service is ported — zeros, not fiction.
+  // series stay empty until the service is ported â€” zeros, not fiction.
   'metrics.getStats': 'metrics.getStats',
   'metrics.systemSnapshot': 'metrics.systemSnapshot',
   // Load-time dashboard reads with no live tRPC upstream (nothing listens on
   // :3100/:4001/:3847/:3001). Each page gets an honest empty/degraded shape
-  // so it renders instead of 502-spinning on "Loading…".
+  // so it renders instead of 502-spinning on "Loadingâ€¦".
   'session.catalog': 'session.catalog',
   'session.logs': 'session.logs',
   'session.attachInfo': 'session.attachInfo',
@@ -865,8 +870,105 @@ async function buildPreferredSavedScriptsList(): Promise<unknown[]> {
 }
 
 // ---------------------------------------------------------------------------
+// Fiber control-plane proxy (:8080) â€” real telemetry, no fabricated data.
+// The Go `hyperharness serve` plane is the source of truth for supervised
+// sessions (SQLite-backed /api/v1/sessions). Plain JSON, no {success,data}
+// envelope, so this is a separate fetcher from fetchNativeControlPlaneData.
+// ---------------------------------------------------------------------------
+
+function resolveFiberBases(): string[] {
+  const fromEnv = process.env.HYPERCODE_CONTROL_PLANE_URL;
+  const bases = [
+    fromEnv ?? 'http://127.0.0.1:8080',
+    'http://localhost:8080',
+  ];
+  return Array.from(new Set(bases.filter(Boolean)));
+}
+
+async function fetchFiberJson<T>(endpointPath: string): Promise<T | null> {
+  for (const base of resolveFiberBases()) {
+    try {
+      const response = await fetch(`${base}${endpointPath}`, { cache: 'no-store' });
+      if (!response.ok) continue;
+      return (await response.json()) as T;
+    } catch {
+      // Plane down or unreachable â€” try the next base.
+    }
+  }
+  return null;
+}
+
+/** Real supervised sessions from the Fiber plane's SQLite store. */
+async function buildRealSessionList(): Promise<unknown[]> {
+  const payload = await fetchFiberJson<{ sessions?: unknown[] }>('/api/v1/sessions');
+  return Array.isArray(payload?.sessions) ? payload.sessions : [];
+}
+
+// Known session-capable CLI harnesses we detect on PATH. Ids match the
+// session-create-dialog catalog contract (id/name/command/category/...).
+interface DetectedHarness {
+  id: string;
+  name: string;
+  command: string;
+  homepage: string;
+  category: 'cli' | 'cloud' | 'editor';
+  sessionCapable: boolean;
+  installed: boolean;
+  resolvedPath: string | null;
+  version: string | null;
+  detectionError: string | null;
+}
+
+const KNOWN_HARNESS_BINARIES: Array<{ id: string; name: string; command: string; homepage: string; category: DetectedHarness['category'] }> = [
+  { id: 'claude-code', name: 'Claude Code', command: 'claude', homepage: 'https://claude.ai/code', category: 'cli' },
+  { id: 'codex', name: 'Codex CLI', command: 'codex', homepage: 'https://github.com/openai/codex', category: 'cli' },
+  { id: 'gemini-cli', name: 'Gemini CLI', command: 'gemini', homepage: 'https://github.com/google-gemini/gemini-cli', category: 'cli' },
+  { id: 'aider', name: 'Aider', command: 'aider', homepage: 'https://aider.chat', category: 'cli' },
+  { id: 'opencode', name: 'OpenCode', command: 'opencode', homepage: 'https://opencode.ai', category: 'cli' },
+  { id: 'goose', name: 'Goose', command: 'goose', homepage: 'https://block.github.io/goose', category: 'cli' },
+  { id: 'crush', name: 'Crush', command: 'crush', homepage: 'https://github.com/charmbracelet/crush', category: 'cli' },
+  { id: 'qwen-code', name: 'Qwen Code', command: 'qwen', homepage: 'https://github.com/QwenLM/qwen-code', category: 'cli' },
+  { id: 'copilot-cli', name: 'GitHub Copilot CLI', command: 'copilot', homepage: 'https://github.com/features/copilot', category: 'cli' },
+  { id: 'amazon-q', name: 'Amazon Q Developer CLI', command: 'q', homepage: 'https://aws.amazon.com/q/developer', category: 'cli' },
+];
+
+async function detectHarnessBinary(command: string): Promise<{ installed: boolean; resolvedPath: string | null; error: string | null }> {
+  try {
+    const { stdout } = await execFileAsync('where', [command], {
+      encoding: 'utf8',
+      timeout: 3000,
+      windowsHide: true,
+    });
+    const first = stdout.trim().split('\n').map((l) => l.trim()).filter(Boolean)[0];
+    return { installed: Boolean(first), resolvedPath: first ?? null, error: null };
+  } catch {
+    // `where` exits non-zero when the binary is absent â€” that is a clean miss.
+    return { installed: false, resolvedPath: null, error: null };
+  }
+}
+
+/** Real PATH detection of session-capable CLI harnesses. */
+async function buildRealHarnessCatalog(): Promise<DetectedHarness[]> {
+  return Promise.all(KNOWN_HARNESS_BINARIES.map(async (spec) => {
+    const detection = await detectHarnessBinary(spec.command);
+    return {
+      id: spec.id,
+      name: spec.name,
+      command: spec.command,
+      homepage: spec.homepage,
+      category: spec.category,
+      sessionCapable: true,
+      installed: detection.installed,
+      resolvedPath: detection.resolvedPath,
+      version: null,
+      detectionError: detection.error,
+    };
+  }));
+}
+
+// ---------------------------------------------------------------------------
 // Local git telemetry (compat fallback for git.getStatus / git.getLog).
-// Real `git log` / `git status --porcelain` output — never fabricated history.
+// Real `git log` / `git status --porcelain` output â€” never fabricated history.
 // ---------------------------------------------------------------------------
 
 interface LocalGitCommit {
@@ -890,16 +992,15 @@ interface LocalGitStatus {
 }
 
 /** Run a git command with a short timeout. Returns null on any failure. */
-function runGit(args: string[], timeoutMs = 3000): string | null {
+async function runGit(args: string[], timeoutMs = 3000): Promise<string | null> {
   try {
-    const out = execFileSync('git', args, {
+    const { stdout } = await execFileAsync('git', args, {
       cwd: resolveRepoRoot(),
       encoding: 'utf8',
       timeout: timeoutMs,
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'ignore'],
     });
-    return out;
+    return stdout;
   } catch {
     return null;
   }
@@ -907,9 +1008,9 @@ function runGit(args: string[], timeoutMs = 3000): string | null {
 
 const GIT_PRETTY_SEP = '||GITSEP||';
 
-function buildLocalGitLog(limit = 20): LocalGitCommit[] {
+async function buildLocalGitLog(limit = 20): Promise<LocalGitCommit[]> {
   const fmt = ['%H', '%h', '%s', '%an', '%aI', '%b'].join(GIT_PRETTY_SEP);
-  const out = runGit(['log', `-n${Math.max(1, Math.min(100, limit))}`, `--pretty=format:${fmt}`]);
+  const out = await runGit(['log', `-n${Math.max(1, Math.min(100, limit))}`, `--pretty=format:${fmt}`]);
   if (!out) return [];
   return out
     .split('\n')
@@ -929,13 +1030,13 @@ function buildLocalGitLog(limit = 20): LocalGitCommit[] {
     .filter((c) => c.hash.length > 0);
 }
 
-function buildLocalGitStatus(): LocalGitStatus {
-  const branch = (runGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'unknown').trim();
+async function buildLocalGitStatus(): Promise<LocalGitStatus> {
+  const branch = ((await runGit(['rev-parse', '--abbrev-ref', 'HEAD'])) ?? 'unknown').trim();
 
   // ahead/behind vs origin/<branch>; falls back to 0/0 if no upstream is set.
   let ahead = 0;
   let behind = 0;
-  const ab = runGit(['rev-list', '--left-right', '--count', `HEAD...@{upstream}`]);
+  const ab = await runGit(['rev-list', '--left-right', '--count', `HEAD...@{upstream}`]);
   if (ab) {
     const m = ab.trim().split(/\s+/);
     if (m.length >= 2) {
@@ -950,7 +1051,7 @@ function buildLocalGitStatus(): LocalGitStatus {
   const conflicted: string[] = [];
 
   // -uno hides untracked-as-unstaged noise from submodules; we collect ?? separately.
-  const porcelain = runGit(['status', '--porcelain', '-uall']);
+  const porcelain = await runGit(['status', '--porcelain', '-uall']);
   if (porcelain) {
     for (const line of porcelain.split('\n')) {
       if (!line || line.length < 4) continue;
@@ -1048,7 +1149,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'tools.list': LEGACY_COMPAT_RESPONSES['tools.list'],
     'mcp.getStatus': localStatus,
     'mcp.traffic': LEGACY_COMPAT_RESPONSES['mcp.traffic'],
-    'session.list': LEGACY_COMPAT_RESPONSES['session.list'],
+    // Real supervised sessions from the Fiber plane's SQLite store (:8080).
+    'session.list': await buildRealSessionList(),
     'billing.getProviderQuotas': LEGACY_COMPAT_RESPONSES['billing.getProviderQuotas'],
     'billing.getFallbackChain': LEGACY_COMPAT_RESPONSES['billing.getFallbackChain'],
     startupStatus: localStartupStatus,
@@ -1072,7 +1174,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'mcpServers.get': undefined,
     'apiKeys.list': [],
     'savedScripts.list': savedScripts,
-    'tools.detectCliHarnesses': [],
+    // Real PATH detection of session-capable CLI harnesses (where/Get-Command).
+    'tools.detectCliHarnesses': await buildRealHarnessCatalog(),
     'tools.detectExecutionEnvironment': {
       os: 'unknown',
       summary: {
@@ -1091,7 +1194,7 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
       },
       shells: [],
       tools: [],
-      harnesses: [],
+      harnesses: await buildRealHarnessCatalog(),
     },
     'tools.detectInstallSurfaces': [],
     'expert.getStatus': {},
@@ -1117,7 +1220,9 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'metrics.systemSnapshot': buildLocalSystemSnapshot(),
     // Honest empties for load-time reads with no live upstream. Normalizers
     // on each page tolerate these shapes; never fabricate activity.
-    'session.catalog': [],
+    // Real PATH detection â€” session.catalog is the installed-harness inventory
+    // (id/name/command/installed/resolvedPath), not running sessions.
+    'session.catalog': await buildRealHarnessCatalog(),
     'session.logs': [],
     'session.attachInfo': {},
     'session.health': { status: 'unavailable', source: 'compat-fallback' },
@@ -1135,8 +1240,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'council.listSessions': [],
     'directorConfig.get': {},
     // Real repo telemetry from local `git status --porcelain` / `git log`.
-    'git.getStatus': buildLocalGitStatus(),
-    'git.getLog': buildLocalGitLog(20),
+    'git.getStatus': await buildLocalGitStatus(),
+    'git.getLog': await buildLocalGitLog(20),
     'logs.list': [],
     'logs.summary': { total: 0, byLevel: {}, source: 'compat-fallback' },
     'mcp.getWorkingSetEvictionHistory': [],
