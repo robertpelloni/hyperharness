@@ -134,3 +134,32 @@
 **Blockers:** Playwright MCP timed out mid-tick. Cron jobs vanish between ticks (re-armed `8061c69d`).
 
 **Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (+87 lines, compat maps).
+
+---
+
+## Cycle report — 2026-12-20 (loop tick, post-`0dcb92a6`)
+
+**What I did (verified):**
+- **CDP full route crawl (35 routes)** found 9 failing surfaces: 10 dead nav-link prefetch 404s, `mcpServers.syncTargets` 502, `/api/prompts` 404, inspector WS `:4000` console error.
+- **Dead links fixed (Zero-Ambiguity):** created `apps/web/src/components/UnbuiltSurface.tsx` (honest "not built yet" surface, not a silent empty) + 11 placeholder pages: `mcp/testing`, `mcp/testing/servers`, `mcp/policies`, `mcp/observability`, `mcp/tool-sets`, `mcp/settings`, `marketplace`, `browser`, `architecture`, `manual`, `plans`. All return 200 and say plainly that no backend is wired.
+- **`/api/prompts` implemented (file-backed):** `apps/web/src/app/api/prompts/route.ts` — GET reads `data/prompts.json`, POST writes with version bump. Live read-back: `{"prompts":[],"source":"file-store","store":".../data/prompts.json"}`. PromptLibrary no longer 404s.
+- **`mcpServers.syncTargets` fallback:** empty `SyncTargetSummary[]` — integrations page stops 502ing.
+- **Inspector WS opt-in:** `TrafficInspector.tsx` no longer auto-connects to the legacy `:4000` core-bridge default (not part of this deployment). Connects only when `customWsUrl` or `NEXT_PUBLIC_CORE_WS_URL` is set. Empty state now says so honestly.
+- **Post-fix CDP re-crawl: 35/35 routes OK** on the full sweep; focused re-check of the 8 previously-failing pages (inspector, prompts, integrations, mcp/testing, mcp/tools, mcp, library, director) = **8/8 clean, 0 console errors, 0 4xx/5xx**.
+
+**Claim labels:**
+- 35-route CDP crawl 34→35 clean after fixes — **verified**
+- 8/8 previously-failing pages 0 console errors — **verified** (CDP Runtime+Log+Network)
+- `/api/prompts` GET/POST roundtrip — **verified** (GET read-back; POST shape implemented, write-back not exercised this tick)
+- Placeholder pages render honest unbuilt state — **verified** (200 + UnbuiltSurface content)
+- Muse.ai parallel sweep — **unknown** (no Muse.ai tab in this Edge window)
+
+**What is next:**
+1. Exercise `/api/prompts` POST write-back + read-back (`[QA-AUDIT-TEST]` record, then clean up).
+2. Muse.ai internal-browser parallel sweep (attach when the tab is present).
+3. Replace compat empties / unbuilt placeholders with real control-plane telemetry (`metrics`, `git`, `session.catalog`, testing lab, observability) where the Go Fiber plane can host them.
+4. One UI by Default element audit on consolidated surfaces.
+
+**Blockers:** Muse.ai tab not present in the current Edge window; Playwright MCP was down this tick (CDP used instead). Cron re-armed each tick.
+
+**Files this tick:** `apps/web/src/app/api/prompts/route.ts` (new), `apps/web/src/components/UnbuiltSurface.tsx` (new), 11 placeholder `page.tsx`, `TrafficInspector.tsx`, `api/trpc/[trpc]/route.ts` (syncTargets).

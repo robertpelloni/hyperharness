@@ -192,6 +192,8 @@ const LOCAL_COMPAT_RESPONSE_KEYS = {
   'tests.results': 'tests.results',
   // Root-level (non-namespaced) procedures the director page polls.
   'getTaskStatus': 'getTaskStatus',
+  // Integrations page external-client matrix (was a hard 502).
+  'mcpServers.syncTargets': 'mcpServers.syncTargets',
 } as const;
 
 type LocalCompatProcedure = keyof typeof LOCAL_COMPAT_RESPONSE_KEYS;
@@ -1044,6 +1046,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'tests.status': { running: false, source: 'compat-fallback' },
     'tests.results': [],
     'getTaskStatus': { status: 'idle', taskId: null, progress: 0, source: 'compat-fallback' },
+    // Honest empty: no client config files were probed this runtime.
+    'mcpServers.syncTargets': [],
   };
 
   const compatEntries = procedureNames.map((procedureName, index) => {

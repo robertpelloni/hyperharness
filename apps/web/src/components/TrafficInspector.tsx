@@ -95,9 +95,16 @@ export function TrafficInspector() {
     const reconnectPolicy = createReconnectPolicy();
 
     useEffect(() => {
-        // Prefer custom URL if set, otherwise let the shared endpoint resolver pick the canonical core WS target.
-        const targetUrl = customWsUrl || process.env.NEXT_PUBLIC_CORE_WS_URL;
-        const wsUrl = resolveCoreWsUrl(targetUrl);
+        // Only connect when an endpoint is explicitly configured. The shared
+        // resolver defaults to :4000 (a legacy core-bridge port that is not part
+        // of this deployment), and blindly constructing that socket produces a
+        // console error on every inspector load. Opt-in keeps the surface honest.
+        const explicitTarget = customWsUrl || process.env.NEXT_PUBLIC_CORE_WS_URL;
+        if (!explicitTarget) {
+            setIsConnected(false);
+            return;
+        }
+        const wsUrl = resolveCoreWsUrl(explicitTarget);
 
         console.log(`[TrafficInspector] Connecting to: ${wsUrl}`);
 
@@ -199,7 +206,7 @@ export function TrafficInspector() {
         return () => {
             wsRef.current?.close();
         };
-    }, [connectTrigger]);
+    }, [connectTrigger, customWsUrl]);
 
     const addPacket = (packet: Packet) => {
         setPackets(prev => {
@@ -316,7 +323,9 @@ export function TrafficInspector() {
             <div className="flex-1 overflow-y-auto p-4 space-y-2 font-mono text-sm">
                 {filteredPackets.length === 0 && (
                     <div className="text-zinc-600 text-center mt-20">
-                        {isConnected ? 'Waiting for traffic...' : 'Traffic feed unavailable. Reconnecting to the live stream...'}
+                        {isConnected
+                            ? 'Waiting for traffic...'
+                            : 'No stream configured. Enter a WebSocket URL above (or set NEXT_PUBLIC_CORE_WS_URL) and press CONNECT.'}
                     </div>
                 )}
                 {filteredPackets.map((p, i) => (
