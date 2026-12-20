@@ -187,3 +187,24 @@
 **Blockers:** Muse.ai tab not present in the current Edge window (re-probed this tick). Playwright MCP available again this tick but CDP recipe is the fallback. Cron vanishes between ticks — re-arm every tick.
 
 **Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (git telemetry builders + map entries), `HANDOFF.md` (staleness fix), `report.md` (this append).
+
+---
+
+## Cycle Report — 2026-12-20 (One UI by Default audit + nav fix)
+
+**What I did:**
+- **One UI by Default audit — FOUND AND FIXED a P1 architecture conflict.** The uiparity engine's `parity|enhanced` mode was a blanket tier gate hiding **10 of 27** nav routes in default `parity` mode: Director, Audit, Tests, Inspector, Chronicle, Council, Command Center, Context, Submodules, Orchestrator. This directly violates Robert Dec 18 22:41 FINAL (*"never as a blanket mode system, and never as a feature-flag or tier gate"*).
+- Fix shipped `a45d4740` (pushed `616f0b57..a45d4740`): `Navigation.tsx` now renders `state.all` instead of `state.visible`. ParitySwitch removed from the nav (it became a no-op = Zero-Ambiguity violation). Engine tier metadata kept as competitive-audit catalog only.
+- **Verified** via Playwright at 1280px: **27/27 nav links visible, 0 hidden** — all previously-gated surfaces present. **0 console errors** (`browser_console_messages level=error` ? Total 0).
+- **Full 35-route CDP crawl** re-run after the git-telemetry change: **33/33 real routes OK**. The 2 hits (`/dashboard/api`, `/dashboard/usage`) are crawl-list guesses with zero source references — not linked, not defects; `/dashboard/billing` already owns API-keys/usage via external provider links.
+- Chronicle page CDP check after git telemetry landed: **0 console errors, 0 net =400** — **verified**.
+- Re-armed loop cron (vanished again) — now `38af3e05` (`*/30 * * * *`).
+
+**What is next:**
+1. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide. The engine + API remain intact for that.
+2. Muse.ai internal-browser parallel sweep — tab not present in this Edge window (re-probed again this tick).
+3. Remaining telemetry port: `metrics` event series, `session.catalog`, testing lab, observability (still honest `source: 'compat-fallback'` empties).
+
+**Blockers:** Muse.ai tab absent. Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
+
+**Files this tick:** `apps/web/src/components/Navigation.tsx` (One UI fix), `TODO.md` (audit marked done + open question), `report.md` (this append).
