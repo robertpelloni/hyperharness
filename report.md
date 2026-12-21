@@ -166,45 +166,67 @@
 
 ---
 
-## Cycle Report — 2026-12-20 (git telemetry tick)
+## Cycle Report ï¿½ 2026-12-20 (git telemetry tick)
 
 **What I did:**
-- Cleaned up the `[QA-AUDIT-TEST]` prompt record — `data/prompts.json` is back to `{"prompts":[]}` — **verified**.
+- Cleaned up the `[QA-AUDIT-TEST]` prompt record ï¿½ `data/prompts.json` is back to `{"prompts":[]}` ï¿½ **verified**.
 - Replaced the honest-empty `git.getStatus` / `git.getLog` compat fallbacks with **real repo telemetry**: `buildLocalGitStatus()` + `buildLocalGitLog()` in `apps/web/src/app/api/trpc/[trpc]/route.ts`, driven by `execFileSync('git', ...)` against the repo root (reuses the existing `resolveRepoRoot()`).
 - Roundtrip **verified** on the live dashboard after rebuild + restart:
   - `GET /api/trpc/git.getStatus` ? `{"branch":"main","ahead":0,"behind":0,"staged":[],"unstaged":[],"untracked":[],"conflicted":[],"clean":true}`
-  - `GET /api/trpc/git.getLog` ? real commit list (`98a810d6`, `0dcb92a6`, `3f7d6073` … with authors + ISO dates)
-- Fixed a P1 build trap: the pretty-format separator I first wrote contained literal NUL bytes (`rg` flagged the file as binary). Replaced with ASCII `||GITSEP||` — **verified** clean.
+  - `GET /api/trpc/git.getLog` ? real commit list (`98a810d6`, `0dcb92a6`, `3f7d6073` ï¿½ with authors + ISO dates)
+- Fixed a P1 build trap: the pretty-format separator I first wrote contained literal NUL bytes (`rg` flagged the file as binary). Replaced with ASCII `||GITSEP||` ï¿½ **verified** clean.
 - Rebuilt `apps/web` (4.2 min, 40 pages) and restarted `next start -p 3200`.
 - Synced `HANDOFF.md`: recorded the `7f44e1cc` ? `3f7d6073` ? `0dcb92a6` ? `98a810d6` chain, the in-progress git-telemetry work, the new cron id (`dff94def`), and the refreshed Next Steps (route-crawl QA + System Tray tick marked done; Muse.ai sweep / One UI audit / remaining telemetry port added).
-- Re-armed the loop cron (it had vanished again) — now `dff94def` (`*/30 * * * *`).
+- Re-armed the loop cron (it had vanished again) ï¿½ now `dff94def` (`*/30 * * * *`).
 
 **What is next:**
-1. Muse.ai internal-browser parallel sweep (re-probe `/json/list` for the *Chat — Bobbi* tab).
+1. Muse.ai internal-browser parallel sweep (re-probe `/json/list` for the *Chat ï¿½ Bobbi* tab).
 2. One UI by Default element audit on consolidated surfaces.
 3. Remaining telemetry port: `metrics` event series, `session.catalog`, testing lab, observability (still honest `source: 'compat-fallback'` empties).
 
-**Blockers:** Muse.ai tab not present in the current Edge window (re-probed this tick). Playwright MCP available again this tick but CDP recipe is the fallback. Cron vanishes between ticks — re-arm every tick.
+**Blockers:** Muse.ai tab not present in the current Edge window (re-probed this tick). Playwright MCP available again this tick but CDP recipe is the fallback. Cron vanishes between ticks ï¿½ re-arm every tick.
 
 **Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (git telemetry builders + map entries), `HANDOFF.md` (staleness fix), `report.md` (this append).
 
 ---
 
-## Cycle Report — 2026-12-20 (One UI by Default audit + nav fix)
+## Cycle Report ï¿½ 2026-12-20 (One UI by Default audit + nav fix)
 
 **What I did:**
-- **One UI by Default audit — FOUND AND FIXED a P1 architecture conflict.** The uiparity engine's `parity|enhanced` mode was a blanket tier gate hiding **10 of 27** nav routes in default `parity` mode: Director, Audit, Tests, Inspector, Chronicle, Council, Command Center, Context, Submodules, Orchestrator. This directly violates Robert Dec 18 22:41 FINAL (*"never as a blanket mode system, and never as a feature-flag or tier gate"*).
+- **One UI by Default audit ï¿½ FOUND AND FIXED a P1 architecture conflict.** The uiparity engine's `parity|enhanced` mode was a blanket tier gate hiding **10 of 27** nav routes in default `parity` mode: Director, Audit, Tests, Inspector, Chronicle, Council, Command Center, Context, Submodules, Orchestrator. This directly violates Robert Dec 18 22:41 FINAL (*"never as a blanket mode system, and never as a feature-flag or tier gate"*).
 - Fix shipped `a45d4740` (pushed `616f0b57..a45d4740`): `Navigation.tsx` now renders `state.all` instead of `state.visible`. ParitySwitch removed from the nav (it became a no-op = Zero-Ambiguity violation). Engine tier metadata kept as competitive-audit catalog only.
-- **Verified** via Playwright at 1280px: **27/27 nav links visible, 0 hidden** — all previously-gated surfaces present. **0 console errors** (`browser_console_messages level=error` ? Total 0).
-- **Full 35-route CDP crawl** re-run after the git-telemetry change: **33/33 real routes OK**. The 2 hits (`/dashboard/api`, `/dashboard/usage`) are crawl-list guesses with zero source references — not linked, not defects; `/dashboard/billing` already owns API-keys/usage via external provider links.
-- Chronicle page CDP check after git telemetry landed: **0 console errors, 0 net =400** — **verified**.
-- Re-armed loop cron (vanished again) — now `38af3e05` (`*/30 * * * *`).
+- **Verified** via Playwright at 1280px: **27/27 nav links visible, 0 hidden** ï¿½ all previously-gated surfaces present. **0 console errors** (`browser_console_messages level=error` ? Total 0).
+- **Full 35-route CDP crawl** re-run after the git-telemetry change: **33/33 real routes OK**. The 2 hits (`/dashboard/api`, `/dashboard/usage`) are crawl-list guesses with zero source references ï¿½ not linked, not defects; `/dashboard/billing` already owns API-keys/usage via external provider links.
+- Chronicle page CDP check after git telemetry landed: **0 console errors, 0 net =400** ï¿½ **verified**.
+- Re-armed loop cron (vanished again) ï¿½ now `38af3e05` (`*/30 * * * *`).
 
 **What is next:**
 1. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide. The engine + API remain intact for that.
-2. Muse.ai internal-browser parallel sweep — tab not present in this Edge window (re-probed again this tick).
+2. Muse.ai internal-browser parallel sweep ï¿½ tab not present in this Edge window (re-probed again this tick).
 3. Remaining telemetry port: `metrics` event series, `session.catalog`, testing lab, observability (still honest `source: 'compat-fallback'` empties).
 
 **Blockers:** Muse.ai tab absent. Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
 
 **Files this tick:** `apps/web/src/components/Navigation.tsx` (One UI fix), `TODO.md` (audit marked done + open question), `report.md` (this append).
+
+---
+
+## Cycle Report â€” 2026-12-20 (route-crawl QA + telemetry roundtrip read-back)
+
+**What I did:**
+- **Full dashboard route-crawl QA â€” VERIFIED 37/37 routes clean.** CDP crawl (raw WebSocket, Playwright MCP down) over every route derived from `apps/web/src/app/**/page.tsx` (36 `/dashboard/**` pages + root `/`). **Zero console errors, zero uncaught exceptions, zero network â‰¥ 400** across the entire crawl. Complementary HTTP sweep: **37/37 return 200** (root `/` = 307 â†’ `/dashboard`).
+- **4 `Page.navigate` CDP transport timeouts are NOT page defects (verified).** `/dashboard/logs`, `/dashboard/mcp/scripts`, `/dashboard/mcp/tools`, `/dashboard/tests` each stalled the CDP navigate command mid-crawl. All four: HTTP 200 in <20 ms, **0 findings on focused re-crawl**, and the set shifted between runs (`logs` failed run 1 / passed run 2) â€” a CDP command-queue stall under rapid sequential navigation. No console/network/backend evidence against any of them.
+- **Telemetry port roundtrip RE-VERIFIED (read-back from destination).** `GET /api/trpc/session.list` â†’ `{"result":{"data":[]}}` (bare array inside the envelope; genuine empty from Fiber SQLite). `GET /api/trpc/session.catalog` â†’ **10 harness entries, 2442 bytes, real PATH detection**: Claude Code `installed:true` at `C:\Users\hyper\.local\bin\claude.exe`, Codex `installed:false`, Gemini/Aider/OpenCode + others probed live via `where`. Fiber `/health` â†’ `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}`. Dashboard `:3200` â†’ 200.
+- **Prior checkpoint's "both uncommitted / unpushed" claim was STALE â€” both arcs are SHIPPED and PUSHED.** Tip `c6f0dd56` *fix(web): real session + harness telemetry; async exec to unblock event loop* + `138a4ebf` *docs: cycle report for One UI by Default nav fix*. `origin/main` = `c6f0dd56`. Working tree clean for `report.md` and `route.ts`.
+- **Temp QA artifacts cleaned.** Deleted `apps/web/.qa-nav-check.mjs`, `.qa-nav-dump.mjs`, `.qa-prompt-body.json`, `.qa-route-crawl.mjs`, `.qa-route-crawl-out.json`, `.qa-catalog-out.json`. Confirmed zero leftover `.qa-*` in `apps/web`.
+- **Re-armed loop cron** (vanished again) â€” now `2d62723e` (`*/30 * * * *`, recurring, non-durable, condensed body). Chain: `38af3e05` â†’ `ee62c3fc` â†’ `2d62723e`.
+- **Muse.ai tab still absent** â€” 6th `/json/list` probe this session. Dual-agent parallel sweep remains undispatched.
+
+**What is next:**
+1. Muse.ai internal-browser parallel sweep â€” re-probe `/json/list` for the *Chat â€” Bobbi* tab before posting.
+2. Remaining telemetry port: `metrics` event series, testing lab, observability (still honest `source: 'compat-fallback'` empties). `session.list` + `session.catalog` + `tools.detectCliHarnesses` are DONE (real).
+3. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide.
+
+**Blockers:** Muse.ai tab absent (6 probes). Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
+
+**Files this tick:** `report.md` (this append). No source changes â€” pure QA/verification tick.
