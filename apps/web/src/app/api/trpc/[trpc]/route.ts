@@ -888,7 +888,11 @@ function resolveFiberBases(): string[] {
 async function fetchFiberJson<T>(endpointPath: string): Promise<T | null> {
   for (const base of resolveFiberBases()) {
     try {
-      const response = await fetch(`${base}${endpointPath}`, { cache: 'no-store' });
+      const response = await fetch(`${base}${endpointPath}`, {
+        cache: 'no-store',
+        // A hung control plane must not stall the dashboard read.
+        signal: AbortSignal.timeout(2500),
+      });
       if (!response.ok) continue;
       return (await response.json()) as T;
     } catch {
@@ -915,7 +919,11 @@ async function buildRealBrowserStatus(): Promise<unknown> {
   );
   for (const base of bases) {
     try {
-      const response = await fetch(`${base}/json/list`, { cache: 'no-store' });
+      const response = await fetch(`${base}/json/list`, {
+        cache: 'no-store',
+        // A hung DevTools endpoint must not stall the dashboard read.
+        signal: AbortSignal.timeout(2500),
+      });
       if (!response.ok) continue;
       const targets = (await response.json()) as Array<{ type?: string }>;
       const pageCount = Array.isArray(targets)
@@ -1183,13 +1191,29 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
   const localStartupStatus = buildLocalStartupStatus(localServers);
   const savedScripts = await buildPreferredSavedScriptsList();
 
+  // Resolve real-data builders ONLY for keys this request actually asks for.
+  // This map used to evaluate every builder eagerly (three harness-catalog
+  // PATH probes + git + Fiber + CDP) on every single read, which stalled each
+  // tRPC call by ~25s under load. Gate them behind the requested procedure set.
+  const neededKeys = new Set<LocalCompatResponseKey>();
+  for (const name of procedureNames) {
+    const key = getLocalCompatResponseKey(name);
+    if (key) neededKeys.add(key);
+  }
+
+  const wantHarness =
+    neededKeys.has('tools.detectCliHarnesses') ||
+    neededKeys.has('session.catalog') ||
+    neededKeys.has('tools.detectExecutionEnvironment');
+  const harnessCatalog: DetectedHarness[] = wantHarness ? await buildRealHarnessCatalog() : [];
+
   const dataByResponseKey: Record<LocalCompatResponseKey, unknown> = {
     'mcpServers.list': localServers,
     'tools.list': LEGACY_COMPAT_RESPONSES['tools.list'],
     'mcp.getStatus': localStatus,
     'mcp.traffic': LEGACY_COMPAT_RESPONSES['mcp.traffic'],
     // Real supervised sessions from the Fiber plane's SQLite store (:8080).
-    'session.list': await buildRealSessionList(),
+    'session.list': neededKeys.has('session.list') ? await buildRealSessionList() : [],
     'billing.getProviderQuotas': LEGACY_COMPAT_RESPONSES['billing.getProviderQuotas'],
     'billing.getFallbackChain': LEGACY_COMPAT_RESPONSES['billing.getFallbackChain'],
     startupStatus: localStartupStatus,
@@ -1214,7 +1238,7 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'apiKeys.list': [],
     'savedScripts.list': savedScripts,
     // Real PATH detection of session-capable CLI harnesses (where/Get-Command).
-    'tools.detectCliHarnesses': await buildRealHarnessCatalog(),
+    'tools.detectCliHarnesses': harnessCatalog,
     'tools.detectExecutionEnvironment': {
       os: 'unknown',
       summary: {
@@ -1233,7 +1257,7 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
       },
       shells: [],
       tools: [],
-      harnesses: await buildRealHarnessCatalog(),
+      harnesses: harnessCatalog,
     },
     'tools.detectInstallSurfaces': [],
     'expert.getStatus': {},
@@ -1261,11 +1285,13 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     // on each page tolerate these shapes; never fabricate activity.
     // Real PATH detection â€” session.catalog is the installed-harness inventory
     // (id/name/command/installed/resolvedPath), not running sessions.
-    'session.catalog': await buildRealHarnessCatalog(),
+    'session.catalog': harnessCatalog,
     'session.logs': [],
     'session.attachInfo': {},
     // Real Fiber control-plane health from `/health`.
-    'session.health': await buildRealSessionHealth(),
+    'session.health': neededKeys.has('session.health')
+      ? await buildRealSessionHealth()
+      : { status: 'unavailable', source: 'compat-fallback' },
     'audit.list': [],
     // normalizeDirectorAutonomyLevel expects the raw string 'high'|'medium'|'low'.
     'autonomy.getLevel': 'unknown',
@@ -1276,13 +1302,15 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'borgContext.list': [],
     'borgContext.getPrompt': { prompt: '', source: 'compat-fallback' },
     // Real Edge CDP attachment state (live `/json/list` page count).
-    'browser.status': await buildRealBrowserStatus(),
+    'browser.status': neededKeys.has('browser.status')
+      ? await buildRealBrowserStatus()
+      : { connected: false, pageCount: 0, source: 'compat-fallback' },
     'commands.list': [],
     'council.listSessions': [],
     'directorConfig.get': {},
     // Real repo telemetry from local `git status --porcelain` / `git log`.
-    'git.getStatus': await buildLocalGitStatus(),
-    'git.getLog': await buildLocalGitLog(20),
+    'git.getStatus': neededKeys.has('git.getStatus') ? await buildLocalGitStatus() : null,
+    'git.getLog': neededKeys.has('git.getLog') ? await buildLocalGitLog(20) : [],
     'logs.list': [],
     'logs.summary': { total: 0, byLevel: {}, source: 'compat-fallback' },
     'mcp.getWorkingSetEvictionHistory': [],

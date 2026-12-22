@@ -252,3 +252,28 @@
 **Blockers:** Muse.ai lane identity unconfirmed + tab churn (appears/vanishes between probes). Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
 
 **Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (`buildRealBrowserStatus`, `buildRealSessionHealth` + map wiring), `report.md` (this append).
+
+---
+
+## Cycle Report — 2026-12-22 (P1: compat map eager-evaluation stall — fixed + measured)
+
+**What I did:**
+- **FOUND AND FIXED a P1 performance defect in the tRPC compat layer (VERIFIED, measured).** `buildLocalCompatResponse` built `dataByResponseKey` as a single object literal containing `await`ed real-data builders. JavaScript evaluates every property of an object literal, so **every tRPC read ran every probe**: three `buildRealHarnessCatalog()` calls (30 `where` PATH spawns), `buildRealSessionList()` + `buildRealSessionHealth()` (Fiber), `buildRealBrowserStatus()` (CDP), `buildLocalGitStatus()` + `buildLocalGitLog()` (git). Measured symptom: a single `browser.status` read took **24.9s**; `session.health` exceeded a 30s curl timeout; raw Fiber `/health` and raw CDP `/json/list` were 7ms and 590ms — so the stall was entirely inside the route handler, not the backends.
+- **Fix (`route.ts`):** (1) compute the requested response-key set first, and only `await` the builders those keys need; (2) memoize the harness catalog to **one** `buildRealHarnessCatalog()` call per request (was three); (3) `AbortSignal.timeout(2500)` on the Fiber and CDP `fetch` calls so a hung backend degrades to the honest fallback instead of stalling the read.
+- **Measured after fix (read back from `:3200`, same endpoints):**
+  - `browser.status` **24.9s → 0.61s** — `{"connected":true,"pageCount":19,"source":"local-cdp-probe"}`
+  - `session.health` **30s timeout → 0.19s** — `{"status":"hypercode_active","daemon":"fiber","version":"0.5.0-alpha.7","source":"fiber-/health"}`
+  - `session.list` **→ 0.31s** — `{"result":{"data":[]}}` (bare array, regression clean)
+  - `session.catalog` → 5.9s on explicit request (10 parallel `where` probes, already `Promise.all`, 3s caps) — honest cost, now paid only when asked.
+- `pnpm exec tsc --noEmit` exit 0; `next build` green (compiled 5.9min, 40/40 static pages); `:3200` restarted (Ready in 4.3s).
+- **Dashboard was found DOWN at tick start** (`:3200` → 000, no listener) despite a clean prior start log ("Ready in 3.3s", no crash). Restarted; likely a transient process exit under load. Watching for recurrence.
+- Cron churned again this tick (`86fac8f3` gone → **`c615200e`** armed and confirmed alive at close).
+
+**What is next:**
+1. **BLOCKER — Muse.ai lane identity (needs Robert):** still no lane named for hyperharness among the 50 visible in the Muse.ai fleet chat. Dual-agent internal-browser sweep cannot be dispatched safely until a lane is named or created.
+2. Remaining telemetry port: `metrics` event series, `logs.summary`, `memory.*`, `tests.status`, `getTaskStatus` (still honest `source: 'compat-fallback'` empties). Real now: `session.list`, `session.catalog`, `tools.detectCliHarnesses`, `git.getStatus`, `git.getLog`, `metrics.getStats`, `metrics.systemSnapshot`, `browser.status`, `session.health`.
+3. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide.
+
+**Blockers:** Muse.ai lane identity unconfirmed. Cron vanishes between ticks (re-armed every tick). GitHub reports 4106 Dependabot vulns (informational; upgrade wave = Robert decision).
+
+**Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (lazy gating + memoized harness catalog + fetch timeouts), `report.md` (this append).
