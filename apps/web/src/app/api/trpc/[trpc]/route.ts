@@ -1146,6 +1146,135 @@ function buildLocalMetricsStats(): unknown {
   };
 }
 
+// Real execution logs from the Go control plane's NDJSON sink (`hyperharness.log`).
+// Entries are `{level,timestamp,caller,msg}`; the logs-page normalizers accept
+// this shape. The file is tailed (2 MB cap) so a runaway log cannot OOM the route.
+type RealLogEntry = {
+  id: string;
+  timestamp: string;
+  level: string;
+  serverName: string;
+  toolName: string;
+  durationMs: number;
+  message: string | null;
+  error: string | null;
+};
+
+type RealLogsResult = {
+  list: RealLogEntry[];
+  summary: {
+    totals: { totalCalls: number; successRate: number; errorCount: number; avgDurationMs: number };
+    topTools: Array<{ name: string; count: number; errors: number }>;
+    source: string;
+  };
+};
+
+function resolveLogFilePath(): string {
+  const fromEnv = process.env.HYPERHARNESS_LOG?.trim();
+  if (fromEnv) return fromEnv;
+  return path.join(LEGACY_REPO_ROOT, 'hyperharness.log');
+}
+
+async function buildRealLogs(limit = 100): Promise<RealLogsResult> {
+  const empty: RealLogsResult = {
+    list: [],
+    summary: {
+      totals: { totalCalls: 0, successRate: 0, errorCount: 0, avgDurationMs: 0 },
+      topTools: [],
+      source: 'hyperharness.log',
+    },
+  };
+
+  const logPath = resolveLogFilePath();
+  let raw = '';
+  try {
+    const stat = await fs.stat(logPath);
+    const maxBytes = 2 * 1024 * 1024;
+    if (stat.size > maxBytes) {
+      const handle = await fs.open(logPath, 'r');
+      try {
+        const buf = Buffer.alloc(maxBytes);
+        await handle.read(buf, 0, maxBytes, stat.size - maxBytes);
+        raw = buf.toString('utf8');
+      } finally {
+        await handle.close();
+      }
+    } else {
+      raw = await fs.readFile(logPath, 'utf8');
+    }
+  } catch {
+    return empty;
+  }
+
+  const entries: RealLogEntry[] = [];
+  for (const line of raw.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    let obj: Record<string, unknown>;
+    try {
+      obj = JSON.parse(trimmed) as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+    const levelRaw = String(obj.level ?? 'info').toLowerCase();
+    const level = levelRaw === 'warning' ? 'warn' : levelRaw;
+    const msg = obj.msg == null ? null : String(obj.msg);
+    const caller = obj.caller == null ? '' : String(obj.caller);
+    // caller looks like "cmd/serve.go:497" — package is the closest thing to a
+    // server name; a "[Tag] rest" msg prefix is the closest thing to a tool name.
+    const serverName = caller.split('/')[0] || 'hyperharness';
+    let toolName = caller || 'unknown';
+    let message = msg;
+    const bracket = msg?.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+    if (bracket) {
+      toolName = bracket[1] || toolName;
+      message = bracket[2] ?? msg;
+    }
+    entries.push({
+      id: `log-${entries.length}`,
+      timestamp: String(obj.timestamp ?? obj.time ?? ''),
+      level,
+      serverName,
+      toolName,
+      durationMs: 0,
+      message,
+      error: level === 'error' ? (msg ?? '') : null,
+    });
+  }
+
+  // Newest first; summary aggregates over every parsed entry, not just the page slice.
+  entries.reverse();
+  const byTool = new Map<string, { count: number; errors: number }>();
+  let errorCount = 0;
+  for (const entry of entries) {
+    if (entry.level === 'error') errorCount += 1;
+    const key = entry.toolName || 'unknown';
+    const cur = byTool.get(key) ?? { count: 0, errors: 0 };
+    cur.count += 1;
+    if (entry.level === 'error') cur.errors += 1;
+    byTool.set(key, cur);
+  }
+  const totalCalls = entries.length;
+  const topTools = [...byTool.entries()]
+    .map(([name, v]) => ({ name, count: v.count, errors: v.errors }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
+  return {
+    list: entries.slice(0, Math.max(1, Math.min(1000, limit))),
+    summary: {
+      totals: {
+        totalCalls,
+        successRate: totalCalls > 0 ? Math.round(((totalCalls - errorCount) / totalCalls) * 1000) / 10 : 0,
+        errorCount,
+        avgDurationMs: 0,
+      },
+      topTools,
+      source: 'hyperharness.log',
+    },
+  };
+}
+
 function buildLocalSystemSnapshot(): unknown {
   const mem = process.memoryUsage();
   const cpus = os.cpus();
@@ -1206,6 +1335,25 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     neededKeys.has('session.catalog') ||
     neededKeys.has('tools.detectExecutionEnvironment');
   const harnessCatalog: DetectedHarness[] = wantHarness ? await buildRealHarnessCatalog() : [];
+
+  // Real NDJSON execution logs (hyperharness.log tail). One parse serves both
+  // logs.list and logs.summary so a batch does not read the file twice.
+  const wantLogs = neededKeys.has('logs.list') || neededKeys.has('logs.summary');
+  let logsData: RealLogsResult | null = null;
+  if (wantLogs) {
+    let logsLimit = 100;
+    for (let i = 0; i < procedureNames.length; i += 1) {
+      if (getLocalCompatResponseKey(procedureNames[i] ?? '') === 'logs.list') {
+        const input = procedureInputs[i];
+        if (input && typeof input === 'object') {
+          const lim = Number((input as { limit?: unknown }).limit);
+          if (Number.isFinite(lim) && lim > 0) logsLimit = Math.floor(lim);
+        }
+        break;
+      }
+    }
+    logsData = await buildRealLogs(logsLimit);
+  }
 
   const dataByResponseKey: Record<LocalCompatResponseKey, unknown> = {
     'mcpServers.list': localServers,
@@ -1311,8 +1459,15 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     // Real repo telemetry from local `git status --porcelain` / `git log`.
     'git.getStatus': neededKeys.has('git.getStatus') ? await buildLocalGitStatus() : null,
     'git.getLog': neededKeys.has('git.getLog') ? await buildLocalGitLog(20) : [],
-    'logs.list': [],
-    'logs.summary': { total: 0, byLevel: {}, source: 'compat-fallback' },
+    // Real NDJSON execution logs from hyperharness.log (Go control-plane sink).
+    'logs.list': logsData ? logsData.list : [],
+    'logs.summary': logsData
+      ? logsData.summary
+      : {
+          totals: { totalCalls: 0, successRate: 0, errorCount: 0, avgDurationMs: 0 },
+          topTools: [],
+          source: 'compat-fallback',
+        },
     'mcp.getWorkingSetEvictionHistory': [],
     'memory.getAgentStats': { session: 0, working: 0, longTerm: 0, total: 0, source: 'compat-fallback' },
     'memory.getCrossSessionMemoryLinks': [],

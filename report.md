@@ -277,3 +277,38 @@
 **Blockers:** Muse.ai lane identity unconfirmed. Cron vanishes between ticks (re-armed every tick). GitHub reports 4106 Dependabot vulns (informational; upgrade wave = Robert decision).
 
 **Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (lazy gating + memoized harness catalog + fetch timeouts), `report.md` (this append).
+
+---
+
+## Cycle Report — 2026-12-22 (telemetry port: logs.list + logs.summary from real NDJSON)
+
+**What I did:**
+- **Shipped real `logs.list` + `logs.summary` telemetry (VERIFIED live).** Added `buildRealLogs()` to `apps/web/src/app/api/trpc/[trpc]/route.ts`: tails `hyperharness.log` (the Go control plane's NDJSON sink, 2 MB cap so a runaway log cannot OOM the route), parses `{level,timestamp,caller,msg}` entries, and maps them onto the logs-page normalizer contract (`serverName` from the `caller` package, `toolName` from a `[Tag]` msg prefix, newest-first). One parse serves both procedures via the existing lazy-gate (`wantLogs`), so a batch does not read the file twice. Honors the `logs.list` `limit` input (clamped 1..1000).
+- **Read-back proof (this is the roundtrip, not a success flag):**
+  - `logs.list` → `{"result":{"data":[…6 entries…]}}` — real rows e.g. `{"id":"log-5","timestamp":"2026-12-19T23:36:14.867-0500","level":"info","serverName":"cmd","toolName":"Tray","message":"System tray active (Start/Stop/Restart/Quit)."}`. Was `[]`. HTTP 200 in 0.36s.
+  - `logs.summary` → `{"totals":{"totalCalls":6,"successRate":100,"errorCount":0,"avgDurationMs":0},"topTools":[{"name":"Server","count":4,"errors":0},{"name":"Tray","count":2,"errors":0}],"source":"hyperharness.log"}`. Was `{total:0, byLevel:{}, source:'compat-fallback'}` — and that old shape did not even match the normalizer (`normalizeLogSummary` wants `totals`/`topTools`). HTTP 200 in 0.36s.
+  - `/dashboard/logs` → HTTP 200 in 0.03s. Lazy-gate regression clean: `browser.status` still 0.18s `{"connected":true,"pageCount":18,"source":"local-cdp-probe"}`.
+- `pnpm exec tsc --noEmit` exit 0; `next build` green (40/40 static pages, 10.4s generate); `:3200` restarted.
+- **Muse.ai tab reappeared, lane identity still UNRESOLVED (VERIFIED).** Fresh handle `C77D49B413F3215864274AF14F43EDBA` (title `Muse`, `https://muse.ai/`) — confirms the "never cache a CDP tab id" rule again (prior handle `74D3612A…` was stale). But the tab content is a **different thread this time** (a chat about "laptop userscript still cant mousewheel up"), and the sidebar reads *"None found in the rendered sidebar yet — click Refresh."* Keyword scan of the rendered DOM: **zero hits** for `hyperharness` / `hypercode` / `borg` / `workspace main` / `harness session check-in`. Posted nothing — the directive requires verified thread context first.
+- Deleted the two temp Muse.ai QA probes (`.qa-muse-lane-scan.mjs`, `.qa-muse-text.mjs`) — untracked, never committed.
+- Cron churned again (`c615200e` gone at tick start) → re-armed **`35fb2e3e`** (`*/30 * * * *`, recurring, non-durable, condensed body).
+
+**What is next:**
+1. **BLOCKER — Muse.ai lane identity (needs Robert):** which side-chat lane is the hyperharness one? Earlier scan found 50 lanes and **zero** named for this repo; name-similar candidates `harness session check-in` and `workspace main` are unverified, and the tab's rendered content changes between probes. Until Robert names the lane (or one is created), the dual-agent internal-browser sweep stays undispatched — posting on a guess would inject into another lane's transcript or the coordinator's Main chat.
+2. Remaining telemetry queue (still honest `source: 'compat-fallback'`): `memory.getAgentStats`, `memory.getMemoryTimelineWindow`, `tests.status`, `getTaskStatus`, `billing.getStatus`, `borgContext.getPrompt`. Real now: `session.list`, `session.catalog`, `tools.detectCliHarnesses`, `git.getStatus`, `git.getLog`, `metrics.getStats`, `metrics.systemSnapshot`, `browser.status`, `session.health`, **`logs.list`, `logs.summary`**.
+3. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide.
+
+**Blockers:** Muse.ai lane identity unconfirmed (Robert). Cron vanishes between ticks (re-armed every tick). GitHub reports 4106 Dependabot vulns (informational; upgrade wave = Robert decision).
+
+**Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (`buildRealLogs()` + `wantLogs` lazy gate + `logs.*` entries), `report.md` (this append).
+
+### Push blocker (T3 credentials — ROBERT ACTION NEEDED)
+
+**Verified this tick:** the commit `7c258c3b` is **landed locally on `main`** but **NOT pushed**. `git ls-remote origin main` still returns `412ea864`. Root cause is a credential failure, not a code/check failure:
+
+1. `gh.exe auth git-credential` (the configured helper for `https://github.com`) returns **`HTTP 401: Bad credentials`** — `gh auth status` reports *"`X Failed to log in to github.com account robertpelloni (default) … The token in default is invalid."*
+2. Falling back to Git Credential Manager fails too: *`Unable to persist credentials with the 'wincredman' credential store`*, then the askpass shim dies on `/dev/tty` (no tty in this shell).
+
+**I did not attempt `gh auth login`, token rotation, or any credential change** — the autonomy ladder puts credentials at T3 (Robert only), and secrets never go into chat.
+
+**Ask for Robert:** run `gh auth login -h github.com` (or refresh the stored token), then I can push `7c258c3b` on the next tick. Until then the telemetry work is real and verified but only in the local tree.
