@@ -230,3 +230,25 @@
 **Blockers:** Muse.ai tab absent (6 probes). Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
 
 **Files this tick:** `report.md` (this append). No source changes — pure QA/verification tick.
+
+---
+
+## Cycle Report — 2026-12-21 (telemetry port: browser.status + session.health; Muse.ai lane audit)
+
+**What I did:**
+- **Telemetry port round 3 — two honest empties replaced with live probes (VERIFIED).** `apps/web/src/app/api/trpc/[trpc]/route.ts`:
+  - `browser.status` now probes the local Edge CDP DevTools endpoint (`/json/list`, `HYPERCODE_CDP_URL` override) and counts real `type: 'page'` targets. **Read-back:** `{"connected":true,"pageCount":15,"source":"local-cdp-probe"}` — was `{connected:false,pageCount:0,source:'compat-fallback'}`.
+  - `session.health` now proxies Fiber `/health`. **Read-back:** `{"status":"hypercode_active","daemon":"fiber","version":"0.5.0-alpha.7","source":"fiber-/health"}` — was `{status:'unavailable',source:'compat-fallback'}`.
+  - Both builders are `async` `fetch` (never `execFileSync`) so the Node event loop stays unblocked — same rule as the prior async-exec fix. `pnpm exec tsc --noEmit` clean; `next build` green (compiled 3.5min, 40/40 static pages); `:3200` restarted; `session.list` regression-checked still a bare `[]`.
+- **Muse.ai dual-agent sweep — tab reappeared then vanished; lane audit done, dispatch BLOCKED (verified).** 7th `/json/list` probe found the tab back (`id=74D3612A…`, title *Muse*, `https://muse.ai/`). DOM audit of the thread navigator: it is the fleet **Main chat** (Bobbi's coordinator surface) plus **50 side-chat lanes** (United Beats hub, HyperNexus hub, RealEstateCRM, FWBer, DDACC, Sitcom hub, workspace main, robertpelloni main, harness session check-in, …). **Zero DOM mentions of `hyperharness` / `hypercode` / `borg` anywhere.** `hypernexus_connector_sessions` reports 2 muse.ai sessions, both `online:false`, both probe stubs (`probe thread`, `web-pairing-probe`) — not a usable send path. Before the one name-similar lane (*harness session check-in*) could be opened for context verification, the tab dropped (8th probe: **0/47 hits**). **Did not post** — posting into Main chat or an unverified lane would be a mis-send.
+- **Temp QA artifacts cleaned** (Muse.ai probe scripts `.qa-muse-*.mjs`). Zero leftover `.qa-*` in `apps/web`.
+- **Cron vanished twice more this tick** (`2d62723e` → gone → `c3119193` → gone → **`86fac8f3`**). Re-verified after arming.
+
+**What is next:**
+1. **BLOCKER — Muse.ai lane identity (needs Robert):** there is no lane named for hyperharness among the 50 visible. Either (a) Robert names the correct lane, or (b) a lane gets created/renamed. Until then the dual-agent internal-browser sweep cannot be dispatched safely. Closest unverified candidate: *harness session check-in*.
+2. Remaining telemetry port: `metrics` event series / `logs.summary` / `memory.*` / `tests.status` / `getTaskStatus` (still honest `source: 'compat-fallback'` empties). `session.list`, `session.catalog`, `tools.detectCliHarnesses`, `git.getStatus`, `git.getLog`, `metrics.getStats`, `metrics.systemSnapshot`, `browser.status`, `session.health` are now REAL.
+3. **Robert ruling needed:** is the uiparity `parity|enhanced` mode wanted as a case-by-case *organizational* split on specific surfaces? If so it must reorder/label, never hide.
+
+**Blockers:** Muse.ai lane identity unconfirmed + tab churn (appears/vanishes between probes). Cron vanishes between ticks (re-armed every tick). GitHub reports 4091 Dependabot vulns (informational; upgrade wave = Robert decision).
+
+**Files this tick:** `apps/web/src/app/api/trpc/[trpc]/route.ts` (`buildRealBrowserStatus`, `buildRealSessionHealth` + map wiring), `report.md` (this append).

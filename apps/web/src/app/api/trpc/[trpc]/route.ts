@@ -904,6 +904,45 @@ async function buildRealSessionList(): Promise<unknown[]> {
   return Array.isArray(payload?.sessions) ? payload.sessions : [];
 }
 
+/**
+ * Real Edge CDP attachment state from the local DevTools endpoint.
+ * Counts actual `type: 'page'` targets — not a guessed number.
+ */
+async function buildRealBrowserStatus(): Promise<unknown> {
+  const fromEnv = process.env.HYPERCODE_CDP_URL;
+  const bases = Array.from(
+    new Set([fromEnv ?? 'http://127.0.0.1:9222', 'http://localhost:9222'].filter(Boolean)),
+  );
+  for (const base of bases) {
+    try {
+      const response = await fetch(`${base}/json/list`, { cache: 'no-store' });
+      if (!response.ok) continue;
+      const targets = (await response.json()) as Array<{ type?: string }>;
+      const pageCount = Array.isArray(targets)
+        ? targets.filter((t) => t?.type === 'page').length
+        : 0;
+      return { connected: true, pageCount, source: 'local-cdp-probe' };
+    } catch {
+      // CDP not reachable on this base — try the next.
+    }
+  }
+  return { connected: false, pageCount: 0, source: 'compat-fallback' };
+}
+
+/** Real Fiber control-plane health from `/health`. */
+async function buildRealSessionHealth(): Promise<unknown> {
+  const payload = await fetchFiberJson<{ daemon?: string; status?: string; version?: string }>('/health');
+  if (payload && typeof payload.status === 'string') {
+    return {
+      status: payload.status,
+      daemon: payload.daemon ?? 'fiber',
+      version: payload.version ?? null,
+      source: 'fiber-/health',
+    };
+  }
+  return { status: 'unavailable', source: 'compat-fallback' };
+}
+
 // Known session-capable CLI harnesses we detect on PATH. Ids match the
 // session-create-dialog catalog contract (id/name/command/category/...).
 interface DetectedHarness {
@@ -1225,7 +1264,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'session.catalog': await buildRealHarnessCatalog(),
     'session.logs': [],
     'session.attachInfo': {},
-    'session.health': { status: 'unavailable', source: 'compat-fallback' },
+    // Real Fiber control-plane health from `/health`.
+    'session.health': await buildRealSessionHealth(),
     'audit.list': [],
     // normalizeDirectorAutonomyLevel expects the raw string 'high'|'medium'|'low'.
     'autonomy.getLevel': 'unknown',
@@ -1235,7 +1275,8 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'billing.getTaskRoutingRules': [],
     'borgContext.list': [],
     'borgContext.getPrompt': { prompt: '', source: 'compat-fallback' },
-    'browser.status': { connected: false, pageCount: 0, source: 'compat-fallback' },
+    // Real Edge CDP attachment state (live `/json/list` page count).
+    'browser.status': await buildRealBrowserStatus(),
     'commands.list': [],
     'council.listSessions': [],
     'directorConfig.get': {},
