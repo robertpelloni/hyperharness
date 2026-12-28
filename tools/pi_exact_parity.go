@@ -13,6 +13,7 @@ import (
 	foundationpi "github.com/robertpelloni/hyperharness/foundation/pi"
 	mem "github.com/robertpelloni/hyperharness/internal/memory"
 	contextmgr "github.com/robertpelloni/hyperharness/internal/context"
+	hhmcp "github.com/robertpelloni/hyperharness/mcp"
 )
 
 // pi_exact_parity.go provides tool surfaces with exact pi tool naming,
@@ -330,15 +331,10 @@ func (r *Registry) registerMCPGatewayTool() {
 			// The MCP gateway is handled at the agent loop level, not at the tool level.
 			// This tool definition is registered so models know it's available.
 			// Actual routing happens in the agent runtime.
-			tool, _ := args["tool"].(string)
-			if tool != "" {
-				return "", fmt.Errorf("MCP tool routing requires agent runtime integration. Tool: %s", tool)
-			}
-			search, _ := args["search"].(string)
-			if search != "" {
-				return fmt.Sprintf("MCP tool search: %q. Configure MCP servers to enable live tool discovery.", search), nil
-			}
-			return "MCP gateway ready. Use connect/search/tool parameters.", nil
+			// Routed for real through the MCP gateway manager (mcp/gateway.go):
+			// connect/search/tool all hit the configured servers in
+			// ~/.borg/mcp.json (stdio or streamable HTTP).
+			return hhmcp.HandleGateway(args)
 		},
 	})
 }

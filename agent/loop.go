@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -175,6 +176,18 @@ func CreateProvider(providerName string) (ai.Provider, string, string, error) {
 	return nil, "", "", fmt.Errorf("unknown provider: %s", providerName)
 }
 
+// openAIFromEnv builds the OpenAI provider, honoring OPENAI_BASE_URL so any
+// OpenAI-compatible endpoint (e.g. a local LiteLLM gateway) can be used.
+// OPENAI_BASE_URL may be given as a base (http://host:4000/v1) or as a full
+// chat-completions URL; OPENAI_MODEL overrides the default model.
+func openAIFromEnv(k string) ai.Provider {
+	base := os.Getenv("OPENAI_BASE_URL")
+	if base != "" && !strings.HasSuffix(base, "/chat/completions") {
+		base = strings.TrimSuffix(base, "/") + "/chat/completions"
+	}
+	return &ai.OpenAIProvider{APIKey: k, BaseURL: base}
+}
+
 // ResolveProvider creates a provider based on environment variables
 func ResolveProvider() (ai.Provider, string, string, error) {
 	type c struct {
@@ -186,14 +199,20 @@ func ResolveProvider() (ai.Provider, string, string, error) {
 		{"CLAUDE_API_KEY", "anthropic", "claude-sonnet-4-20250514", func(k string) ai.Provider { return &ai.AnthropicProvider{APIKey: k} }},
 		{"GOOGLE_API_KEY", "google", "gemini-2.5-flash", func(k string) ai.Provider { return &ai.GeminiProvider{APIKey: k} }},
 		{"GEMINI_API_KEY", "google", "gemini-2.5-flash", func(k string) ai.Provider { return &ai.GeminiProvider{APIKey: k} }},
-		{"OPENAI_API_KEY", "openai", "gpt-4o", func(k string) ai.Provider { return &ai.OpenAIProvider{APIKey: k} }},
+		{"OPENAI_API_KEY", "openai", "gpt-4o", func(k string) ai.Provider { return openAIFromEnv(k) }},
 		{"DEEPSEEK_API_KEY", "deepseek", "deepseek-chat", func(k string) ai.Provider { return &ai.DeepSeekProvider{APIKey: k} }},
 		{"OPENROUTER_API_KEY", "openrouter", "anthropic/claude-3.5-sonnet", func(k string) ai.Provider { return &ai.OpenRouterProvider{APIKey: k} }},
 		{"XIAOMI_API_KEY", "xiaomi", "mimo-v2.5-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k} }},
 		{"MIMO_API_KEY", "xiaomi", "mimo-v2.5-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k} }},
 	} {
 		if key := os.Getenv(c.envVar); key != "" {
-			return c.factory(key), c.pName, c.dModel, nil
+			m := c.dModel
+		if c.pName == "openai" {
+			if om := os.Getenv("OPENAI_MODEL"); om != "" {
+				m = om
+			}
+		}
+		return c.factory(key), c.pName, m, nil
 		}
 	}
 	return nil, "", "", fmt.Errorf("no LLM provider configured")
@@ -227,12 +246,12 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 		var streamErr error
 
 		streamingResp, streamErr = l.provider.StreamChat(ctx, l.modelName, l.messages, func(chunk string) error {
-			l.mu.Lock()
+			// emit() takes l.mu.RLock itself; wrapping it in l.mu.Lock() here
+			// self-deadlocks (RWMutex is not reentrant) on the first chunk.
 			l.emit(LoopEvent{
 				Type:    LoopEventMessageDelta,
 				Content: chunk,
 			})
-			l.mu.Unlock()
 			return nil
 		})
 
@@ -390,9 +409,59 @@ func parseToolCalls(content string) []ParsedToolCall {
 		}
 		if err := json.Unmarshal([]byte(callJSON), &call); err == nil && call.Name != "" {
 			calls = append(calls, ParsedToolCall{Name: call.Name, Args: call.Arguments})
+		} else if fc := parseFunctionDialect(callJSON); fc != nil {
+			// Many models emit the function/parameter XML dialect instead of
+			// the JSON body; accept it rather than dropping the call.
+			calls = append(calls, *fc)
 		}
 	}
 	return calls
+}
+
+// parseFunctionDialect parses the <function=name><parameter=k>v</parameter>
+// dialect (also <function name="name">) that several model families emit
+// inside tool_call tags when they do not follow the JSON body format.
+func parseFunctionDialect(body string) *ParsedToolCall {
+	name := ""
+	if m := regexp.MustCompile(`<function=([A-Za-z0-9_\-]+)>`).FindStringSubmatch(body); m != nil {
+		name = m[1]
+	} else if m := regexp.MustCompile(`<function name="([^"]+)">`).FindStringSubmatch(body); m != nil {
+		name = m[1]
+	}
+	if name == "" {
+		return nil
+	}
+	args := map[string]interface{}{}
+	paramRe := regexp.MustCompile(`(?s)<parameter=([^>]+)>(.*?)</parameter>`)
+	for _, m := range paramRe.FindAllStringSubmatch(body, -1) {
+		key := strings.TrimSpace(m[1])
+		val := strings.TrimSpace(m[2])
+		var asJSON interface{}
+		if err := json.Unmarshal([]byte(val), &asJSON); err == nil {
+			args[key] = asJSON
+		} else {
+			args[key] = val
+		}
+	}
+	paramRe2 := regexp.MustCompile(`(?s)<parameter name="([^"]+)">(.*?)</parameter>`)
+	for _, m := range paramRe2.FindAllStringSubmatch(body, -1) {
+		key := strings.TrimSpace(m[1])
+		val := strings.TrimSpace(m[2])
+		var asJSON interface{}
+		if err := json.Unmarshal([]byte(val), &asJSON); err == nil {
+			args[key] = asJSON
+		} else {
+			args[key] = val
+		}
+	}
+	// A nested "arguments" object is merged up one level.
+	if nested, ok := args["arguments"].(map[string]interface{}); ok {
+		delete(args, "arguments")
+		for k, v := range nested {
+			args[k] = v
+		}
+	}
+	return &ParsedToolCall{Name: name, Args: args}
 }
 
 // executeToolCalls runs tool calls in parallel using goroutines
@@ -475,7 +544,8 @@ func buildUniversalSystemPrompt(workingDir string, adapter *adapters.HyperCodeAd
 		"You have access to tools. Invoke them using XML tool_call tags.",
 		"To call a tool: " + ot + `{"name":"tool_name","arguments":{}}` + ct,
 		"You may call multiple tools. After receiving results, continue reasoning.",
-		"Available: read, write, edit, bash, grep, ls, find, tree, glob, websearch, webfetch, memory_search, git_status, git_diff, git_log",
+		"Available: read, write, edit, bash, grep, ls, find, tree, glob, websearch, webfetch, memory_search, git_status, git_diff, git_log, mcp",
+		"The mcp tool reaches MCP servers configured in ~/.borg/mcp.json. Call it as {\"name\":\"mcp\",\"arguments\":{\"connect\":\"<server>\"}} to connect, {\"search\":\"<query>\"} to find tools, or {\"tool\":\"<tool_name>\",\"arguments\":{...}} to invoke a tool on a connected server.",
 		"Rules: Use read before editing. Use edit for precise edits. Verify changes. Report errors honestly.",
 		baseCtx,
 	}, "\n")
