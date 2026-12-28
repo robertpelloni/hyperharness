@@ -1,0 +1,63 @@
+
+> @borg/web@1.0.0-alpha.1 build C:\Users\hyper\workspace\hyperharness\apps\web
+> next build
+
+▲ Next.js 16.1.7 (Turbopack)
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.2min
+  Running TypeScript ...
+  Collecting page data using 31 workers ...
+  Generating static pages using 31 workers (0/40) ...
+  Generating static pages using 31 workers (10/40) 
+  Generating static pages using 31 workers (20/40) 
+  Generating static pages using 31 workers (30/40) 
+✓ Generating static pages using 31 workers (40/40) in 10.4s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/prompts
+├ ƒ /api/trpc/[trpc]
+├ ○ /dashboard
+├ ○ /dashboard/architecture
+├ ○ /dashboard/audit
+├ ○ /dashboard/billing
+├ ○ /dashboard/browser
+├ ○ /dashboard/chronicle
+├ ○ /dashboard/command
+├ ○ /dashboard/context
+├ ○ /dashboard/council
+├ ○ /dashboard/director
+├ ○ /dashboard/health
+├ ○ /dashboard/integrations
+├ ○ /dashboard/library
+├ ○ /dashboard/logs
+├ ○ /dashboard/manual
+├ ○ /dashboard/marketplace
+├ ○ /dashboard/mcp
+├ ○ /dashboard/mcp/ai-tools
+├ ○ /dashboard/mcp/inspector
+├ ○ /dashboard/mcp/observability
+├ ○ /dashboard/mcp/policies
+├ ○ /dashboard/mcp/scripts
+├ ○ /dashboard/mcp/search
+├ ○ /dashboard/mcp/settings
+├ ○ /dashboard/mcp/system
+├ ○ /dashboard/mcp/testing
+├ ○ /dashboard/mcp/testing/servers
+├ ○ /dashboard/mcp/tool-sets
+├ ○ /dashboard/mcp/tools
+├ ○ /dashboard/memory
+├ ○ /dashboard/metrics
+├ ○ /dashboard/plans
+├ ○ /dashboard/prompts
+├ ○ /dashboard/session
+├ ○ /dashboard/submodules
+└ ○ /dashboard/tests
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

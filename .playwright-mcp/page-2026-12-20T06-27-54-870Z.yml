@@ -1,0 +1,35 @@
+- generic [active] [ref=f13e1]:
+  - generic [ref=f13e2]:
+    - navigation [ref=f13e3]:
+      - link "borg" [ref=f13e5] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f13e6]:
+        - generic [ref=f13e7]: 16 routes
+        - switch "Switch to Enhanced view view" [ref=f13e8]: Parity view
+    - generic [ref=f13e11]:
+      - generic [ref=f13e26]:
+        - generic [ref=f13e27]:
+          - heading "The Director's Office" [level=1] [ref=f13e28]
+          - generic [ref=f13e29]: Labs
+        - paragraph [ref=f13e30]: High-Level Planning & Squad Orchestration (Experimental Autonomy Surface)
+      - generic [ref=f13e31]:
+        - generic [ref=f13e32]:
+          - generic [ref=f13e34]:
+            - generic [ref=f13e35]: Current Strategic Goal
+            - generic [ref=f13e36]: IDLE
+          - generic [ref=f13e37]:
+            - generic [ref=f13e38]: "\"Defining Mission...\""
+            - generic [ref=f13e39]: No active tasks.
+        - generic [ref=f13e41]:
+          - generic [ref=f13e42]:
+            - generic [ref=f13e43]: Squad Status
+            - generic [ref=f13e46]:
+              - generic [ref=f13e47]: feat/autonomous
+              - generic [ref=f13e53]: Active
+          - generic [ref=f13e54]:
+            - generic [ref=f13e55]: Autonomy Level
+            - generic [ref=f13e57]:
+              - generic [ref=f13e58]: unknown
+              - paragraph [ref=f13e62]: Director is authorized to recruit squads and perform deep research without explicit approval.
+  - region "Notifications alt+T"
+  - alert [ref=f13e63]

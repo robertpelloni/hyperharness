@@ -1,0 +1,69 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - navigation [ref=f3e3]:
+      - link "borg" [ref=f3e5] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f3e6]:
+        - generic [ref=f3e7]: 16 routes
+        - switch "Switch to Enhanced view view" [ref=f3e8]: Parity view
+    - generic [ref=f3e11]:
+      - generic [ref=f3e12]:
+        - generic [ref=f3e13]:
+          - heading "System Health" [level=1] [ref=f3e14]
+          - paragraph [ref=f3e17]: Monitor Borg infrastructure status, component uptime, and server crash rates.
+        - button "Refresh Health" [ref=f3e18]
+      - generic [ref=f3e19]:
+        - generic [ref=f3e21]:
+          - generic [ref=f3e22]: MCP Router
+          - generic [ref=f3e27]: Initializing
+          - generic [ref=f3e28]: Waiting for cached inventory
+        - generic [ref=f3e30]:
+          - generic [ref=f3e31]: Database
+          - generic [ref=f3e35]: Connected
+          - generic [ref=f3e36]: SQLite (local)
+        - generic [ref=f3e38]:
+          - generic [ref=f3e39]: Event Bus
+          - generic [ref=f3e44]: Starting
+          - generic [ref=f3e45]: In-process pub/sub
+        - generic [ref=f3e47]:
+          - generic [ref=f3e48]: Startup Readiness
+          - generic [ref=f3e56]: Connecting
+          - generic [ref=f3e57]: Connecting to live startup telemetry from core.
+      - generic [ref=f3e58]:
+        - generic [ref=f3e59]: Connecting to live telemetry
+        - paragraph [ref=f3e62]: Waiting for the first live startup snapshot from core so this page can replace neutral placeholders with the authoritative readiness contract.
+      - generic [ref=f3e63]:
+        - generic [ref=f3e65]:
+          - generic [ref=f3e66]:
+            - generic [ref=f3e67]: MCP Server Health
+            - generic [ref=f3e71]: Individual status for each configured server. Servers that crash repeatedly are isolated.
+          - generic [ref=f3e72]: No MCP servers configured or detected.
+        - generic [ref=f3e75]:
+          - generic [ref=f3e76]:
+            - generic [ref=f3e77]: Environment
+            - generic [ref=f3e80]:
+              - generic [ref=f3e81]:
+                - generic [ref=f3e82]: NODE_ENV
+                - generic [ref=f3e83]: unset
+              - generic [ref=f3e84]:
+                - generic [ref=f3e85]: PLATFORM
+                - generic [ref=f3e86]: unknown
+              - generic [ref=f3e87]:
+                - generic [ref=f3e88]: UPTIME
+                - generic [ref=f3e89]: —
+              - generic [ref=f3e90]:
+                - generic [ref=f3e91]: VERSION
+                - generic [ref=f3e92]: unknown
+          - generic [ref=f3e93]:
+            - generic [ref=f3e94]: Incident Reporting
+            - generic [ref=f3e98]:
+              - paragraph [ref=f3e99]:
+                - text: If an MCP server exceeds its maximum crash attempts, it will enter an
+                - strong [ref=f3e100]: ERROR
+                - text: state and be removed from the active routing pool.
+              - paragraph [ref=f3e101]:
+                - text: You can manually clear error states using the
+                - strong [ref=f3e102]: Reset Health
+                - text: action. The supervisor will attempt to reconnect to the server during the next polling cycle.
+  - region "Notifications alt+T"
+  - alert [ref=f3e103]

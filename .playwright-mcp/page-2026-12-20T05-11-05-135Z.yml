@@ -1,0 +1,28 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - navigation [ref=f5e3]:
+      - link "borg" [ref=f5e5] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f5e6]:
+        - generic [ref=f5e16]: 16 routes
+        - switch "Switch to Enhanced view view" [ref=f5e7]: Parity view
+    - generic [ref=f5e10]:
+      - generic [ref=f5e11]:
+        - heading "📊 Metrics" [level=1] [ref=f5e12]
+        - paragraph [ref=f5e13]: System performance telemetry and resource monitoring.
+      - generic [ref=f5e17]:
+        - generic [ref=f5e18]:
+          - generic [ref=f5e19]: Total Events
+          - generic [ref=f5e20]: "0"
+        - generic [ref=f5e21]:
+          - generic [ref=f5e22]: Heap Usage
+          - generic [ref=f5e23]: N/A
+        - generic [ref=f5e24]:
+          - generic [ref=f5e25]: RSS
+          - generic [ref=f5e26]: N/A
+        - generic [ref=f5e27]:
+          - generic [ref=f5e28]: System Load
+          - generic [ref=f5e29]: N/A
+      - heading "Event Type Breakdown" [level=2] [ref=f5e31]
+  - region "Notifications alt+T"
+  - alert [ref=f5e15]

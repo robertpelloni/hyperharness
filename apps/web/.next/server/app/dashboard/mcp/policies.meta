@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/mcp/layout,_N_T_/dashboard/mcp/policies/layout,_N_T_/dashboard/mcp/policies/page,_N_T_/dashboard/mcp/policies"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/dashboard/mcp/policies/__PAGE__",
+    "/dashboard/mcp/policies",
+    "/dashboard/mcp",
+    "/dashboard",
+    "/_index",
+    "/_head"
+  ]
+}

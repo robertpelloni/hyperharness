@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/mcp/layout,_N_T_/dashboard/mcp/inspector/layout,_N_T_/dashboard/mcp/inspector/page,_N_T_/dashboard/mcp/inspector"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/dashboard/mcp/inspector/__PAGE__",
+    "/dashboard/mcp/inspector",
+    "/dashboard/mcp",
+    "/dashboard",
+    "/_index",
+    "/_head"
+  ]
+}

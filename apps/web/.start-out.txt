@@ -1,0 +1,11 @@
+
+> @borg/web@1.0.0-alpha.1 start C:\Users\hyper\workspace\hyperharness\apps\web
+> next start "-p" "3200"
+
+▲ Next.js 16.1.7
+- Local:         http://localhost:3200
+- Network:       http://100.65.238.47:3200
+
+✓ Starting...
+✓ Ready in 10s
+ ELIFECYCLE  Command failed with exit code 4294967295.

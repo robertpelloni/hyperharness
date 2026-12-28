@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/mcp/layout,_N_T_/dashboard/mcp/testing/layout,_N_T_/dashboard/mcp/testing/servers/layout,_N_T_/dashboard/mcp/testing/servers/page,_N_T_/dashboard/mcp/testing/servers"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/dashboard/mcp/testing/servers/__PAGE__",
+    "/dashboard/mcp/testing/servers",
+    "/dashboard/mcp/testing",
+    "/dashboard/mcp",
+    "/dashboard",
+    "/_index",
+    "/_head"
+  ]
+}

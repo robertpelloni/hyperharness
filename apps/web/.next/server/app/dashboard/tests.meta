@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/dashboard/layout,_N_T_/dashboard/tests/layout,_N_T_/dashboard/tests/page,_N_T_/dashboard/tests"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/dashboard/tests/__PAGE__",
+    "/dashboard/tests",
+    "/dashboard",
+    "/_index",
+    "/_head"
+  ]
+}

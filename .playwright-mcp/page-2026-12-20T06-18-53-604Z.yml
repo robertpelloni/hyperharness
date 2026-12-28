@@ -1,0 +1,7 @@
+- generic [active] [ref=f8e1]:
+  - navigation [ref=f8e3]:
+    - link "borg" [ref=f8e5] [cursor=pointer]:
+      - /url: /dashboard
+    - switch "Switch to Enhanced view view" [ref=f8e7]: Parity view
+  - region "Notifications alt+T"
+  - alert [ref=f8e13]

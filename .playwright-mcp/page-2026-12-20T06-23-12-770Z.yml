@@ -1,0 +1,69 @@
+- generic [active] [ref=f10e1]:
+  - generic [ref=f10e2]:
+    - navigation [ref=f10e3]:
+      - link "borg" [ref=f10e5] [cursor=pointer]:
+        - /url: /dashboard
+      - switch "Switch to Enhanced view view" [ref=f10e7]: Parity view
+    - generic [ref=f10e10]:
+      - generic [ref=f10e14]:
+        - generic [ref=f10e15]: "Beta:"
+        - text: Execution logs are filterable and searchable. Log streaming and advanced querying are planned.
+      - generic [ref=f10e16]:
+        - generic [ref=f10e17]:
+          - heading "Execution Logs" [level=1] [ref=f10e18]
+          - paragraph [ref=f10e21]: Review real-time tool execution history, error rates, and performance metrics.
+        - generic [ref=f10e22]:
+          - button "Auto-refresh on" [ref=f10e23]
+          - button "Refresh" [disabled]
+          - button "Clear Logs" [disabled]
+      - generic [ref=f10e24]:
+        - generic [ref=f10e26]:
+          - generic [ref=f10e27]: Total Calls
+          - generic [ref=f10e31]: "0"
+        - generic [ref=f10e33]:
+          - generic [ref=f10e34]: Success Rate
+          - generic [ref=f10e39]: 0%
+        - generic [ref=f10e41]:
+          - generic [ref=f10e42]: Error Count
+          - generic [ref=f10e46]: "0"
+        - generic [ref=f10e48]:
+          - generic [ref=f10e49]: Avg Duration
+          - generic [ref=f10e54]: 0ms
+      - generic [ref=f10e55]:
+        - generic [ref=f10e56]:
+          - generic [ref=f10e57]:
+            - textbox "Filter by tool, server, or error..." [ref=f10e62]
+            - textbox "Server name filter" [ref=f10e63]
+            - textbox "Session ID filter" [ref=f10e64]
+            - generic [ref=f10e65]:
+              - generic [ref=f10e66]: Showing 0 of 0
+              - combobox [ref=f10e67]:
+                - option "50"
+                - option "100" [selected]
+                - option "500"
+                - option "1000"
+              - combobox "Filter by level" [ref=f10e68]:
+                - option "All levels" [selected]
+                - option "Info"
+                - option "Warn"
+                - option "Error"
+          - table [ref=f10e72]:
+            - rowgroup [ref=f10e73]:
+              - row [ref=f10e74]:
+                - columnheader "Time" [ref=f10e75]
+                - columnheader "Status" [ref=f10e76]
+                - columnheader "Server" [ref=f10e77]
+                - columnheader "Tool" [ref=f10e78]
+                - columnheader "Duration" [ref=f10e79]
+                - columnheader "Message" [ref=f10e80]
+                - columnheader "Result / Error" [ref=f10e81]
+            - rowgroup [ref=f10e82]:
+              - row [ref=f10e83]:
+                - cell "No logs found." [ref=f10e84]
+        - generic [ref=f10e86]:
+          - generic [ref=f10e87]:
+            - generic [ref=f10e88]: Top Activity
+            - generic [ref=f10e91]: Most frequently executed tools
+          - generic [ref=f10e92]: No tool activity recorded yet.
+  - region "Notifications alt+T"
+  - alert [ref=f10e95]

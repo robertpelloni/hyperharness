@@ -1,0 +1,160 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - navigation [ref=f1e3]:
+      - link "borg" [ref=f1e5] [cursor=pointer]:
+        - /url: /dashboard
+      - switch "Switch to Enhanced view view" [ref=f1e7]: Parity view
+    - generic [ref=f1e11]:
+      - banner [ref=f1e12]:
+        - generic [ref=f1e13]:
+          - generic [ref=f1e14]:
+            - generic [ref=f1e15]: Borg 1.0 control plane
+            - generic [ref=f1e16]:
+              - heading "Operator dashboard" [level=1] [ref=f1e17]
+              - paragraph [ref=f1e18]: One page to see whether the MCP router is alive, which providers can take traffic, and what your supervised CLI sessions are doing.
+          - generic [ref=f1e19]:
+            - generic [ref=f1e20]: Refreshed 11:36:52 PM
+            - link "Open Integration Hub" [ref=f1e21] [cursor=pointer]:
+              - /url: /dashboard/integrations
+              - text: Integration Hub →
+        - generic [ref=f1e22]:
+          - generic [ref=f1e23]:
+            - paragraph [ref=f1e24]: MCP servers
+            - paragraph [ref=f1e25]: —
+            - paragraph [ref=f1e26]: Connecting to live router telemetry
+          - generic [ref=f1e27]:
+            - paragraph [ref=f1e28]: Supervised sessions
+            - paragraph [ref=f1e29]: —
+            - paragraph [ref=f1e30]: Waiting for the first session supervisor snapshot
+          - generic [ref=f1e31]:
+            - paragraph [ref=f1e32]: Configured providers
+            - paragraph [ref=f1e33]: —
+            - paragraph [ref=f1e34]: Waiting for the first provider routing snapshot
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]:
+            - generic [ref=f1e37]:
+              - heading "Operator alerts" [level=2] [ref=f1e38]
+              - paragraph [ref=f1e39]: Cross-panel issues that deserve attention before you start driving the swarm.
+            - generic [ref=f1e40]: Connecting
+          - generic [ref=f1e41]: Connecting to live core telemetry. Borg will replace these neutral placeholders as soon as the first startup snapshot arrives.
+      - generic [ref=f1e42]:
+        - generic [ref=f1e43]:
+          - generic [ref=f1e44]:
+            - generic [ref=f1e45]:
+              - paragraph [ref=f1e46]: Overview
+              - heading "Router posture" [level=2] [ref=f1e47]
+              - paragraph [ref=f1e48]: Quick health readout for first-time operators.
+            - generic [ref=f1e49]: Connecting
+          - generic [ref=f1e50]:
+            - generic [ref=f1e51]:
+              - term [ref=f1e52]: Connected servers
+              - definition [ref=f1e53]: —
+            - generic [ref=f1e54]:
+              - term [ref=f1e55]: Indexed tools
+              - definition [ref=f1e56]: —
+            - generic [ref=f1e57]:
+              - term [ref=f1e58]: Running sessions
+              - definition [ref=f1e59]: —
+            - generic [ref=f1e60]:
+              - term [ref=f1e61]: Configured providers
+              - definition [ref=f1e62]: —
+          - generic [ref=f1e63]:
+            - generic [ref=f1e64]:
+              - generic [ref=f1e65]:
+                - heading "Startup readiness" [level=3] [ref=f1e66]
+                - paragraph [ref=f1e67]: Connecting to live startup telemetry from core. Initial placeholders stay neutral until the first snapshot arrives.
+              - generic [ref=f1e68]: Connecting
+            - generic [ref=f1e69]:
+              - generic [ref=f1e70]:
+                - generic [ref=f1e71]:
+                  - generic [ref=f1e72]: Cached inventory
+                  - generic [ref=f1e73]: Pending
+                - paragraph [ref=f1e74]: Waiting for the first live startup snapshot from core.
+              - generic [ref=f1e75]:
+                - generic [ref=f1e76]:
+                  - generic [ref=f1e77]: Resident MCP runtime
+                  - generic [ref=f1e78]: Pending
+                - paragraph [ref=f1e79]: Waiting for the first live startup snapshot from core.
+              - generic [ref=f1e80]:
+                - generic [ref=f1e81]:
+                  - generic [ref=f1e82]: Memory / context
+                  - generic [ref=f1e83]: Pending
+                - paragraph [ref=f1e84]: Waiting for the first live startup snapshot from core.
+              - generic [ref=f1e85]:
+                - generic [ref=f1e86]:
+                  - generic [ref=f1e87]: Session restore
+                  - generic [ref=f1e88]: Pending
+                - paragraph [ref=f1e89]: Waiting for the first live startup snapshot from core.
+              - generic [ref=f1e90]:
+                - generic [ref=f1e91]:
+                  - generic [ref=f1e92]: Client bridge
+                  - generic [ref=f1e93]: Pending
+                - paragraph [ref=f1e94]: Waiting for the first live startup snapshot from core.
+              - generic [ref=f1e95]:
+                - generic [ref=f1e96]:
+                  - generic [ref=f1e97]: Extension install artifacts
+                  - generic [ref=f1e98]: Pending
+                - paragraph [ref=f1e99]: Detecting Chromium and Firefox extension install artifacts from the workspace.
+              - generic [ref=f1e100]:
+                - generic [ref=f1e101]:
+                  - generic [ref=f1e102]: Execution environment
+                  - generic [ref=f1e103]: Pending
+                - paragraph [ref=f1e104]: Waiting for the first live startup snapshot from core.
+          - generic [ref=f1e105]:
+            - generic [ref=f1e106]:
+              - generic [ref=f1e107]:
+                - heading "Install & connect Borg" [level=3] [ref=f1e108]
+                - paragraph [ref=f1e109]: Fast path for getting browser bridges, editor surfaces, and managed MCP configs into the tools you already use.
+              - link "Open Integration Hub from router posture section" [ref=f1e110] [cursor=pointer]:
+                - /url: /dashboard/integrations
+                - text: Open Integration Hub →
+            - generic [ref=f1e111]:
+              - generic [ref=f1e112]:
+                - generic [ref=f1e113]: Browser extensions
+                - paragraph [ref=f1e114]: Load Chromium/Edge and Firefox bundles, then connect them to the live bridge listener.
+              - generic [ref=f1e115]:
+                - generic [ref=f1e116]: Editor surfaces
+                - paragraph [ref=f1e117]: Package and install the VS Code extension, then verify connected bridge clients and hook phases.
+              - generic [ref=f1e118]:
+                - generic [ref=f1e119]: Client config sync
+                - paragraph [ref=f1e120]: Push Borg-managed MCP endpoints into Claude Desktop, Cursor, and VS Code without manual JSON surgery.
+        - generic [ref=f1e121]:
+          - generic [ref=f1e122]:
+            - generic [ref=f1e123]:
+              - paragraph [ref=f1e124]: MCP Router
+              - heading "Server health and traffic" [level=2] [ref=f1e125]
+              - paragraph [ref=f1e126]: Live server posture plus the latest router activity.
+            - link "Open detailed MCP dashboard" [ref=f1e127] [cursor=pointer]:
+              - /url: /dashboard/mcp
+              - text: Detailed MCP view →
+          - generic [ref=f1e128]: No MCP servers registered yet.
+          - generic [ref=f1e130]:
+            - generic [ref=f1e131]:
+              - heading "Recent traffic" [level=3] [ref=f1e132]
+              - link "Open MCP traffic inspector" [ref=f1e133] [cursor=pointer]:
+                - /url: /dashboard/mcp/inspector
+                - text: Open inspector →
+            - paragraph [ref=f1e135]: No router traffic captured yet.
+        - generic [ref=f1e136]:
+          - generic [ref=f1e137]:
+            - generic [ref=f1e138]:
+              - paragraph [ref=f1e139]: Sessions
+              - heading "Supervised CLI runtime" [level=2] [ref=f1e140]
+              - paragraph [ref=f1e141]: Inspect live session state, recent output, and restart posture.
+            - generic [ref=f1e142]: 0 total
+          - generic [ref=f1e143]: No supervised sessions are registered yet.
+        - generic [ref=f1e145]:
+          - generic [ref=f1e146]:
+            - generic [ref=f1e147]:
+              - paragraph [ref=f1e148]: Providers
+              - heading "Quota and fallback posture" [level=2] [ref=f1e149]
+              - paragraph [ref=f1e150]: Which providers are configured, how much headroom remains, and where fallback will go next.
+            - link "Open detailed provider billing dashboard" [ref=f1e151] [cursor=pointer]:
+              - /url: /dashboard/billing
+              - text: Detailed provider view →
+          - generic [ref=f1e152]: No provider data available yet. Configure an API key or OAuth-backed provider in Billing to unlock fallback routing.
+          - generic [ref=f1e154]:
+            - heading "Fallback chain" [level=3] [ref=f1e155]
+            - paragraph [ref=f1e157]: No fallback chain is exposed yet. Configure providers to populate the routing order.
+  - region "Notifications alt+T"
+  - alert [ref=f1e158]

@@ -1,0 +1,104 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - navigation [ref=f2e3]:
+      - link "borg" [ref=f2e5] [cursor=pointer]:
+        - /url: /dashboard
+      - switch "Switch to Enhanced view view" [ref=f2e7]: Parity view
+    - generic [ref=f2e10]:
+      - generic [ref=f2e11]:
+        - generic [ref=f2e12]:
+          - heading "MCP Router Control Plane" [level=1] [ref=f2e13]
+          - paragraph [ref=f2e14]: "Borg should read like the ultimate MCP aggregator/router first: one operator surface, many downstream servers, semantic search and grouping, lifecycle control, traffic visibility, and client config sync."
+        - generic [ref=f2e15]:
+          - button "Toggle MCP config import panel" [ref=f2e16]: Import Config
+          - button "Toggle add MCP server panel" [ref=f2e17]: Add Server
+      - generic [ref=f2e18]:
+        - generic [ref=f2e22]:
+          - generic [ref=f2e23]: Configured servers
+          - generic [ref=f2e24]: "0"
+        - generic [ref=f2e31]:
+          - generic [ref=f2e32]: Connected peers
+          - generic [ref=f2e33]: "0"
+        - generic [ref=f2e42]:
+          - generic [ref=f2e43]: Aggregated tools
+          - generic [ref=f2e44]: "0"
+        - generic [ref=f2e50]:
+          - generic [ref=f2e51]: Router status
+          - generic [ref=f2e52]: Cold
+      - generic [ref=f2e55]:
+        - generic [ref=f2e56]:
+          - generic [ref=f2e57]: Why this page exists
+          - generic [ref=f2e59]:
+            - generic [ref=f2e60]:
+              - generic [ref=f2e61]: Aggregation
+              - paragraph [ref=f2e65]: One Borg endpoint should make many downstream MCP servers feel like a coherent control plane, not a pile of loose wires.
+            - generic [ref=f2e66]:
+              - generic [ref=f2e67]: Semantic grouping
+              - paragraph [ref=f2e71]: Tool collisions and overlap should be handled through search, ranking, and working-set grouping instead of extra namespace ceremony.
+            - generic [ref=f2e72]:
+              - generic [ref=f2e73]: Lifecycle supervision
+              - paragraph [ref=f2e76]: A dead child server should restart without knocking over its healthy neighbors. Drama belongs in logs, not uptime.
+            - generic [ref=f2e77]:
+              - generic [ref=f2e78]: Discoverability
+              - paragraph [ref=f2e82]: Search, load, and working-set management are router features too; a giant static tool dump is not a UX strategy.
+            - generic [ref=f2e83]:
+              - generic [ref=f2e84]: Traffic visibility
+              - paragraph [ref=f2e87]: Operators should see message flow, latency, and failures clearly enough to debug the router without reading tea leaves.
+            - generic [ref=f2e88]:
+              - generic [ref=f2e89]: Client sync
+              - paragraph [ref=f2e94]: The system should push usable config into clients like Claude Desktop, Cursor, and VS Code rather than making setup a scavenger hunt.
+        - generic [ref=f2e95]:
+          - generic [ref=f2e96]: Control-plane quick links
+          - generic [ref=f2e98]:
+            - link "Tool Search Find tools semantically and shape the active working set without extra routing layers. Open" [ref=f2e99] [cursor=pointer]:
+              - /url: /dashboard/mcp/search
+              - generic [ref=f2e101]:
+                - generic [ref=f2e102]: Tool Search
+                - paragraph [ref=f2e107]: Find tools semantically and shape the active working set without extra routing layers.
+                - generic [ref=f2e108]: Open
+            - link "Observability Watch metrics, health, and live router state. Open" [ref=f2e113] [cursor=pointer]:
+              - /url: /dashboard/mcp/observability
+              - generic [ref=f2e115]:
+                - generic [ref=f2e116]: Observability
+                - paragraph [ref=f2e120]: Watch metrics, health, and live router state.
+                - generic [ref=f2e121]: Open
+            - link "Policies Enforce tool access and governance rules. Open" [ref=f2e126] [cursor=pointer]:
+              - /url: /dashboard/mcp/policies
+              - generic [ref=f2e128]:
+                - generic [ref=f2e129]: Policies
+                - paragraph [ref=f2e133]: Enforce tool access and governance rules.
+                - generic [ref=f2e134]: Open
+            - link "Testing Lab Use inspector/search/playground surfaces without polluting the main control-plane view. Open" [ref=f2e139] [cursor=pointer]:
+              - /url: /dashboard/mcp/testing
+              - generic [ref=f2e141]:
+                - generic [ref=f2e142]: Testing Lab
+                - paragraph [ref=f2e146]: Use inspector/search/playground surfaces without polluting the main control-plane view.
+                - generic [ref=f2e147]: Open
+      - generic [ref=f2e152]:
+        - generic [ref=f2e153]:
+          - generic [ref=f2e154]:
+            - generic [ref=f2e155]:
+              - generic [ref=f2e156]: Downstream runtime
+              - paragraph [ref=f2e157]: Managed-server discovery is now batch-operable too, so recovering a stale fleet no longer means click-click-click until your mouse files a complaint.
+            - generic [ref=f2e158]:
+              - button "Repair unresolved or stale MCP server discovery" [disabled]: Repair stale / unresolved
+              - button "Refresh binary metadata for all managed MCP servers" [disabled]: Refresh all binaries
+          - generic [ref=f2e161]:
+            - generic [ref=f2e162]:
+              - generic [ref=f2e163]: Fleet discovery summary
+              - generic [ref=f2e164]:
+                - generic [ref=f2e165]: Managed 0
+                - generic [ref=f2e166]: Ready 0
+                - generic [ref=f2e167]: Unresolved 0
+                - generic [ref=f2e168]: Stale ready 0
+                - generic [ref=f2e169]: Never loaded 0
+                - generic [ref=f2e170]: Repairable 0
+            - generic [ref=f2e171]: No managed servers are currently actionable for bulk rediscovery yet.
+        - generic [ref=f2e176]:
+          - generic [ref=f2e177]:
+            - generic [ref=f2e178]: Tool discovery snapshot
+            - paragraph [ref=f2e179]: A compact view of the aggregated catalog. Use Search for deeper discovery and working-set actions.
+          - link "Open MCP search dashboard" [ref=f2e180] [cursor=pointer]:
+            - /url: /dashboard/mcp/search
+            - text: Open Search
+  - region "Notifications alt+T"

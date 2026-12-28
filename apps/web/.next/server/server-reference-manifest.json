@@ -1,0 +1,51 @@
+{
+  "node": {
+    "0001cb857ebdceb9742e36233ea3738393985508be": {
+      "workers": {
+        "app/dashboard/submodules/page": {
+          "moduleId": 5000879,
+          "async": false,
+          "exportedName": "fetchSubmodulesAction",
+          "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts"
+        }
+      },
+      "layer": {
+        "app/dashboard/submodules/page": "action-browser"
+      },
+      "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts",
+      "exportedName": "fetchSubmodulesAction"
+    },
+    "00189f239e5146332efefa3100c1fc14c8d2c27254": {
+      "workers": {
+        "app/dashboard/submodules/page": {
+          "moduleId": 5000879,
+          "async": false,
+          "exportedName": "healSubmodulesAction",
+          "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts"
+        }
+      },
+      "layer": {
+        "app/dashboard/submodules/page": "action-browser"
+      },
+      "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts",
+      "exportedName": "healSubmodulesAction"
+    },
+    "00161499d9863a8c532cc0496cb33a1bd76d83502f": {
+      "workers": {
+        "app/dashboard/submodules/page": {
+          "moduleId": 5000879,
+          "async": false,
+          "exportedName": "fetchUserLinksAction",
+          "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts"
+        }
+      },
+      "layer": {
+        "app/dashboard/submodules/page": "action-browser"
+      },
+      "filename": "workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts",
+      "exportedName": "fetchUserLinksAction"
+    }
+  },
+  "edge": {},
+  "encryptionKey": "M24semVUa7DYGvV1SM9ygf6U8qaQHzeT8UfGB3l8rgk="
+}

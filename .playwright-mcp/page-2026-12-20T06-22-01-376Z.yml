@@ -1,0 +1,32 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - navigation [ref=f9e3]:
+      - link "borg" [ref=f9e5] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f9e6]:
+        - generic [ref=f9e7]: 16 routes
+        - switch "Switch to Enhanced view view" [ref=f9e8]: Parity view
+    - generic [ref=f9e11]:
+      - generic [ref=f9e12]:
+        - generic [ref=f9e13]:
+          - heading "Auto-Test Runner" [level=1] [ref=f9e14]
+          - paragraph [ref=f9e17]: File-watcher driven test runner. Watch mode detects source changes and automatically re-runs related test files using the repo dependency graph.
+        - generic [ref=f9e18]:
+          - button "Refresh" [disabled]
+          - button "Start Watcher" [ref=f9e19]
+      - generic [ref=f9e20]:
+        - generic [ref=f9e22]:
+          - generic [ref=f9e23]: Watcher
+          - generic [ref=f9e24]: Stopped
+        - generic [ref=f9e26]:
+          - generic [ref=f9e27]: Passing
+          - generic [ref=f9e28]: "0"
+        - generic [ref=f9e30]:
+          - generic [ref=f9e31]: Failing
+          - generic [ref=f9e32]: "0"
+        - generic [ref=f9e34]:
+          - generic [ref=f9e35]: Running
+          - generic [ref=f9e36]: "0"
+      - heading "Recent Results" [level=2] [ref=f9e39]
+  - region "Notifications alt+T"
+  - alert [ref=f9e46]

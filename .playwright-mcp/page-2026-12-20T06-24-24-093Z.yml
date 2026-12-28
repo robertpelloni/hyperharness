@@ -1,0 +1,442 @@
+- generic [active] [ref=f11e1]:
+  - generic [ref=f11e2]:
+    - navigation [ref=f11e3]:
+      - link "borg" [ref=f11e5] [cursor=pointer]:
+        - /url: /dashboard
+      - switch "Switch to Enhanced view view" [ref=f11e7]: Parity view
+    - generic [ref=f11e10]:
+      - generic [ref=f11e11]:
+        - generic [ref=f11e12]:
+          - heading "Provider Auth & Billing Matrix" [level=1] [ref=f11e13]
+          - paragraph [ref=f11e18]: Comprehensive overview of AI model quotas, pricing, and system authentication keys.
+        - button "Open Provider Portals" [ref=f11e20]
+      - generic [ref=f11e21]:
+        - generic [ref=f11e22]:
+          - generic [ref=f11e23]:
+            - generic [ref=f11e25]: Current Sprint Usage
+            - generic [ref=f11e29]:
+              - generic [ref=f11e30]:
+                - generic [ref=f11e31]: $0.00
+                - generic [ref=f11e32]: / $0.00 Limit
+              - generic [ref=f11e34]: Cost Breakdown
+          - generic [ref=f11e38]:
+            - generic [ref=f11e39]: Execution Fallback Chain
+            - combobox "Inspect fallback chain for task type" [ref=f11e42]:
+              - option "General" [selected]
+              - option "Coding"
+              - option "Planning"
+              - option "Research"
+              - option "Worker tasks"
+              - option "Supervisor tasks"
+          - generic [ref=f11e47]: Task Routing Matrix
+        - generic [ref=f11e57]:
+          - generic [ref=f11e59]:
+            - generic [ref=f11e60]: 30-Day Cost Trend
+            - generic [ref=f11e63]:
+              - button "7D" [ref=f11e64]
+              - button "14D" [ref=f11e65]
+              - button "30D" [ref=f11e66]
+          - generic [ref=f11e71]:
+            - generic [ref=f11e72]: Provider Capabilities & Limits
+            - table [ref=f11e77]:
+              - rowgroup [ref=f11e78]:
+                - row [ref=f11e79]:
+                  - columnheader "Provider" [ref=f11e80]
+                  - columnheader "Auth Status" [ref=f11e81]
+                  - columnheader "Tier" [ref=f11e82]
+                  - columnheader "Quota Used" [ref=f11e83]
+                  - columnheader "Rate Limit" [ref=f11e84]
+              - rowgroup [ref=f11e85]:
+                - row [ref=f11e86]:
+                  - cell [ref=f11e87]
+          - generic [ref=f11e90]:
+            - generic [ref=f11e91]:
+              - generic [ref=f11e92]: Quick Setup Shortcuts
+              - paragraph [ref=f11e97]: "Curated one-click links for the setup chores operators reach for most: credentials, plans, billing, and cloud consoles."
+            - generic [ref=f11e99]:
+              - generic [ref=f11e100]:
+                - generic [ref=f11e101]:
+                  - generic [ref=f11e102]:
+                    - heading "API keys & tokens" [level=3] [ref=f11e103]
+                    - paragraph [ref=f11e104]: Fast path to the credentials most likely to block first-run setup in Borg.
+                  - generic [ref=f11e105]: 6 links
+                - generic [ref=f11e106]:
+                  - link "OpenAI API keys Not connected" [ref=f11e107] [cursor=pointer]:
+                    - /url: https://platform.openai.com/api-keys
+                    - generic [ref=f11e108]:
+                      - generic [ref=f11e109]: OpenAI
+                      - generic [ref=f11e110]: API keys
+                    - generic [ref=f11e111]: Not connected
+                  - link "Anthropic API keys Not connected" [ref=f11e116] [cursor=pointer]:
+                    - /url: https://console.anthropic.com/settings/keys
+                    - generic [ref=f11e117]:
+                      - generic [ref=f11e118]: Anthropic
+                      - generic [ref=f11e119]: API keys
+                    - generic [ref=f11e120]: Not connected
+                  - link "Google Gemini / AI Studio API keys Not connected" [ref=f11e125] [cursor=pointer]:
+                    - /url: https://aistudio.google.com/app/apikey
+                    - generic [ref=f11e126]:
+                      - generic [ref=f11e127]: Google Gemini / AI Studio
+                      - generic [ref=f11e128]: API keys
+                    - generic [ref=f11e129]: Not connected
+                  - link "OpenRouter API keys Not connected" [ref=f11e134] [cursor=pointer]:
+                    - /url: https://openrouter.ai/keys
+                    - generic [ref=f11e135]:
+                      - generic [ref=f11e136]: OpenRouter
+                      - generic [ref=f11e137]: API keys
+                    - generic [ref=f11e138]: Not connected
+                  - link "DeepSeek API keys Not connected" [ref=f11e143] [cursor=pointer]:
+                    - /url: https://platform.deepseek.com/api_keys
+                    - generic [ref=f11e144]:
+                      - generic [ref=f11e145]: DeepSeek
+                      - generic [ref=f11e146]: API keys
+                    - generic [ref=f11e147]: Not connected
+                  - link "GitHub Copilot PATs Not connected" [ref=f11e152] [cursor=pointer]:
+                    - /url: https://github.com/settings/tokens
+                    - generic [ref=f11e153]:
+                      - generic [ref=f11e154]: GitHub Copilot
+                      - generic [ref=f11e155]: PATs
+                    - generic [ref=f11e156]: Not connected
+              - generic [ref=f11e161]:
+                - generic [ref=f11e162]:
+                  - generic [ref=f11e163]:
+                    - heading "Plans, billing & credits" [level=3] [ref=f11e164]
+                    - paragraph [ref=f11e165]: Keep spend, credits, and membership surfaces one click away when quotas or subscriptions need attention.
+                  - generic [ref=f11e166]: 6 links
+                - generic [ref=f11e167]:
+                  - link "OpenAI Billing Not connected" [ref=f11e168] [cursor=pointer]:
+                    - /url: https://platform.openai.com/settings/organization/billing/overview
+                    - generic [ref=f11e169]:
+                      - generic [ref=f11e170]: OpenAI
+                      - generic [ref=f11e171]: Billing
+                    - generic [ref=f11e172]: Not connected
+                  - link "Anthropic Plans Not connected" [ref=f11e177] [cursor=pointer]:
+                    - /url: https://console.anthropic.com/settings/plans
+                    - generic [ref=f11e178]:
+                      - generic [ref=f11e179]: Anthropic
+                      - generic [ref=f11e180]: Plans
+                    - generic [ref=f11e181]: Not connected
+                  - link "OpenRouter Credits Not connected" [ref=f11e186] [cursor=pointer]:
+                    - /url: https://openrouter.ai/settings/credits
+                    - generic [ref=f11e187]:
+                      - generic [ref=f11e188]: OpenRouter
+                      - generic [ref=f11e189]: Credits
+                    - generic [ref=f11e190]: Not connected
+                  - link "Azure OpenAI Cost analysis Not connected" [ref=f11e195] [cursor=pointer]:
+                    - /url: https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/overview
+                    - generic [ref=f11e196]:
+                      - generic [ref=f11e197]: Azure OpenAI
+                      - generic [ref=f11e198]: Cost analysis
+                    - generic [ref=f11e199]: Not connected
+                  - link "GitHub Copilot Billing Not connected" [ref=f11e204] [cursor=pointer]:
+                    - /url: https://github.com/settings/billing
+                    - generic [ref=f11e205]:
+                      - generic [ref=f11e206]: GitHub Copilot
+                      - generic [ref=f11e207]: Billing
+                    - generic [ref=f11e208]: Not connected
+                  - link "Kiro Kiro Not connected" [ref=f11e213] [cursor=pointer]:
+                    - /url: https://kiro.dev/
+                    - generic [ref=f11e214]:
+                      - generic [ref=f11e215]: Kiro
+                      - generic [ref=f11e216]: Kiro
+                    - generic [ref=f11e217]: Not connected
+              - generic [ref=f11e222]:
+                - generic [ref=f11e223]:
+                  - generic [ref=f11e224]:
+                    - heading "Cloud & OAuth consoles" [level=3] [ref=f11e225]
+                    - paragraph [ref=f11e226]: Use these entry points for cloud-managed providers, OAuth-backed surfaces, and hosted console workflows.
+                  - generic [ref=f11e227]: 6 links
+                - generic [ref=f11e228]:
+                  - link "Google Gemini / AI Studio AI Studio Not connected" [ref=f11e229] [cursor=pointer]:
+                    - /url: https://aistudio.google.com/
+                    - generic [ref=f11e230]:
+                      - generic [ref=f11e231]: Google Gemini / AI Studio
+                      - generic [ref=f11e232]: AI Studio
+                    - generic [ref=f11e233]: Not connected
+                  - link "Azure OpenAI Azure portal Not connected" [ref=f11e238] [cursor=pointer]:
+                    - /url: https://portal.azure.com/
+                    - generic [ref=f11e239]:
+                      - generic [ref=f11e240]: Azure OpenAI
+                      - generic [ref=f11e241]: Azure portal
+                    - generic [ref=f11e242]: Not connected
+                  - link "GitHub Copilot Copilot settings Not connected" [ref=f11e247] [cursor=pointer]:
+                    - /url: https://github.com/settings/copilot
+                    - generic [ref=f11e248]:
+                      - generic [ref=f11e249]: GitHub Copilot
+                      - generic [ref=f11e250]: Copilot settings
+                    - generic [ref=f11e251]: Not connected
+                  - link "Antigravity Code Assist Not connected" [ref=f11e256] [cursor=pointer]:
+                    - /url: https://console.cloud.google.com/
+                    - generic [ref=f11e257]:
+                      - generic [ref=f11e258]: Antigravity
+                      - generic [ref=f11e259]: Code Assist
+                    - generic [ref=f11e260]: Not connected
+                  - link "Kiro AWS Builder ID Not connected" [ref=f11e265] [cursor=pointer]:
+                    - /url: https://view.awsapps.com/start
+                    - generic [ref=f11e266]:
+                      - generic [ref=f11e267]: Kiro
+                      - generic [ref=f11e268]: AWS Builder ID
+                    - generic [ref=f11e269]: Not connected
+                  - link "Kimi Coding Coding Not connected" [ref=f11e274] [cursor=pointer]:
+                    - /url: https://kimi.com/
+                    - generic [ref=f11e275]:
+                      - generic [ref=f11e276]: Kimi Coding
+                      - generic [ref=f11e277]: Coding
+                    - generic [ref=f11e278]: Not connected
+          - generic [ref=f11e283]:
+            - generic [ref=f11e284]:
+              - generic [ref=f11e285]: Provider Portals & Subscriptions
+              - paragraph [ref=f11e290]: Jump straight to API keys, usage dashboards, billing consoles, and plan-management pages for the providers Borg knows about.
+            - generic [ref=f11e292]:
+              - generic [ref=f11e293]:
+                - generic [ref=f11e294]:
+                  - generic [ref=f11e295]:
+                    - heading "OpenAI" [level=3] [ref=f11e296]
+                    - paragraph [ref=f11e297]: Platform billing, usage, and API key controls for ChatGPT / Codex API workloads.
+                  - generic [ref=f11e298]: Not connected
+                - generic [ref=f11e299]:
+                  - generic [ref=f11e300]: "Auth: No auth detected"
+                  - generic [ref=f11e301]: "Availability: reference only"
+                - generic [ref=f11e302]:
+                  - button "Update Key" [ref=f11e303]
+                  - link "API keys" [ref=f11e304] [cursor=pointer]:
+                    - /url: https://platform.openai.com/api-keys
+                  - link "Usage" [ref=f11e309] [cursor=pointer]:
+                    - /url: https://platform.openai.com/usage
+                  - link "Billing" [ref=f11e314] [cursor=pointer]:
+                    - /url: https://platform.openai.com/settings/organization/billing/overview
+                  - link "Docs" [ref=f11e319] [cursor=pointer]:
+                    - /url: https://platform.openai.com/docs/overview
+              - generic [ref=f11e324]:
+                - generic [ref=f11e325]:
+                  - generic [ref=f11e326]:
+                    - heading "Anthropic" [level=3] [ref=f11e327]
+                    - paragraph [ref=f11e328]: Claude API console, workspace usage, and plan management links.
+                  - generic [ref=f11e329]: Not connected
+                - generic [ref=f11e330]:
+                  - generic [ref=f11e331]: "Auth: No auth detected"
+                  - generic [ref=f11e332]: "Availability: reference only"
+                - generic [ref=f11e333]:
+                  - button "Update Key" [ref=f11e334]
+                  - link "API keys" [ref=f11e335] [cursor=pointer]:
+                    - /url: https://console.anthropic.com/settings/keys
+                  - link "Usage" [ref=f11e340] [cursor=pointer]:
+                    - /url: https://console.anthropic.com/settings/usage
+                  - link "Plans" [ref=f11e345] [cursor=pointer]:
+                    - /url: https://console.anthropic.com/settings/plans
+                  - link "Docs" [ref=f11e350] [cursor=pointer]:
+                    - /url: https://docs.anthropic.com/
+              - generic [ref=f11e355]:
+                - generic [ref=f11e356]:
+                  - generic [ref=f11e357]:
+                    - heading "Google Gemini / AI Studio" [level=3] [ref=f11e358]
+                    - paragraph [ref=f11e359]: Gemini API keys, Google AI Studio, and Google Cloud / Vertex entry points.
+                  - generic [ref=f11e360]: Not connected
+                - generic [ref=f11e361]:
+                  - generic [ref=f11e362]: "Auth: No auth detected"
+                  - generic [ref=f11e363]: "Availability: reference only"
+                - generic [ref=f11e364]:
+                  - button "Update Key" [ref=f11e365]
+                  - link "AI Studio" [ref=f11e366] [cursor=pointer]:
+                    - /url: https://aistudio.google.com/
+                  - link "API keys" [ref=f11e371] [cursor=pointer]:
+                    - /url: https://aistudio.google.com/app/apikey
+                  - link "Vertex AI" [ref=f11e376] [cursor=pointer]:
+                    - /url: https://console.cloud.google.com/vertex-ai
+                  - link "Docs" [ref=f11e381] [cursor=pointer]:
+                    - /url: https://ai.google.dev/
+              - generic [ref=f11e386]:
+                - generic [ref=f11e387]:
+                  - generic [ref=f11e388]:
+                    - heading "OpenRouter" [level=3] [ref=f11e389]
+                    - paragraph [ref=f11e390]: Centralized multi-model routing, credits, and usage controls.
+                  - generic [ref=f11e391]: Not connected
+                - generic [ref=f11e392]:
+                  - generic [ref=f11e393]: "Auth: No auth detected"
+                  - generic [ref=f11e394]: "Availability: reference only"
+                - generic [ref=f11e395]:
+                  - button "Update Key" [ref=f11e396]
+                  - link "API keys" [ref=f11e397] [cursor=pointer]:
+                    - /url: https://openrouter.ai/keys
+                  - link "Usage" [ref=f11e402] [cursor=pointer]:
+                    - /url: https://openrouter.ai/activity
+                  - link "Credits" [ref=f11e407] [cursor=pointer]:
+                    - /url: https://openrouter.ai/settings/credits
+                  - link "Docs" [ref=f11e412] [cursor=pointer]:
+                    - /url: https://openrouter.ai/docs/quickstart
+              - generic [ref=f11e417]:
+                - generic [ref=f11e418]:
+                  - generic [ref=f11e419]:
+                    - heading "xAI / Grok" [level=3] [ref=f11e420]
+                    - paragraph [ref=f11e421]: xAI developer console, Grok model usage, and API onboarding.
+                  - generic [ref=f11e422]: Not connected
+                - generic [ref=f11e423]:
+                  - generic [ref=f11e424]: "Auth: No auth detected"
+                  - generic [ref=f11e425]: "Availability: reference only"
+                - generic [ref=f11e426]:
+                  - button "Update Key" [ref=f11e427]
+                  - link "Console" [ref=f11e428] [cursor=pointer]:
+                    - /url: https://console.x.ai/
+                  - link "Docs" [ref=f11e433] [cursor=pointer]:
+                    - /url: https://docs.x.ai/
+                  - link "API keys" [ref=f11e438] [cursor=pointer]:
+                    - /url: https://console.x.ai/
+              - generic [ref=f11e443]:
+                - generic [ref=f11e444]:
+                  - generic [ref=f11e445]:
+                    - heading "DeepSeek" [level=3] [ref=f11e446]
+                    - paragraph [ref=f11e447]: DeepSeek platform entry point for API credentials and account usage.
+                  - generic [ref=f11e448]: Not connected
+                - generic [ref=f11e449]:
+                  - generic [ref=f11e450]: "Auth: No auth detected"
+                  - generic [ref=f11e451]: "Availability: reference only"
+                - generic [ref=f11e452]:
+                  - button "Update Key" [ref=f11e453]
+                  - link "Platform" [ref=f11e454] [cursor=pointer]:
+                    - /url: https://platform.deepseek.com/
+                  - link "API keys" [ref=f11e459] [cursor=pointer]:
+                    - /url: https://platform.deepseek.com/api_keys
+                  - link "Docs" [ref=f11e464] [cursor=pointer]:
+                    - /url: https://api-docs.deepseek.com/
+              - generic [ref=f11e469]:
+                - generic [ref=f11e470]:
+                  - generic [ref=f11e471]:
+                    - heading "Mistral" [level=3] [ref=f11e472]
+                    - paragraph [ref=f11e473]: Mistral console and API documentation for hosted models.
+                  - generic [ref=f11e474]: Not connected
+                - generic [ref=f11e475]:
+                  - generic [ref=f11e476]: "Auth: No auth detected"
+                  - generic [ref=f11e477]: "Availability: reference only"
+                - generic [ref=f11e478]:
+                  - button "Update Key" [ref=f11e479]
+                  - link "Console" [ref=f11e480] [cursor=pointer]:
+                    - /url: https://console.mistral.ai/
+                  - link "API keys" [ref=f11e485] [cursor=pointer]:
+                    - /url: https://console.mistral.ai/
+                  - link "Docs" [ref=f11e490] [cursor=pointer]:
+                    - /url: https://docs.mistral.ai/
+              - generic [ref=f11e495]:
+                - generic [ref=f11e496]:
+                  - generic [ref=f11e497]:
+                    - heading "Groq" [level=3] [ref=f11e498]
+                    - paragraph [ref=f11e499]: GroqCloud keys, usage, and low-latency model docs.
+                  - generic [ref=f11e500]: Not connected
+                - generic [ref=f11e501]:
+                  - generic [ref=f11e502]: "Auth: No auth detected"
+                  - generic [ref=f11e503]: "Availability: reference only"
+                - generic [ref=f11e504]:
+                  - button "Update Key" [ref=f11e505]
+                  - link "Console" [ref=f11e506] [cursor=pointer]:
+                    - /url: https://console.groq.com/
+                  - link "API keys" [ref=f11e511] [cursor=pointer]:
+                    - /url: https://console.groq.com/keys
+                  - link "Docs" [ref=f11e516] [cursor=pointer]:
+                    - /url: https://console.groq.com/docs/overview
+              - generic [ref=f11e521]:
+                - generic [ref=f11e522]:
+                  - generic [ref=f11e523]:
+                    - heading "Azure OpenAI" [level=3] [ref=f11e524]
+                    - paragraph [ref=f11e525]: Azure subscription, billing, and OpenAI deployment management.
+                  - generic [ref=f11e526]: Not connected
+                - generic [ref=f11e527]:
+                  - generic [ref=f11e528]: "Auth: No auth detected"
+                  - generic [ref=f11e529]: "Availability: reference only"
+                - generic [ref=f11e530]:
+                  - button "Update Key" [ref=f11e531]
+                  - link "Azure portal" [ref=f11e532] [cursor=pointer]:
+                    - /url: https://portal.azure.com/
+                  - link "Cost analysis" [ref=f11e537] [cursor=pointer]:
+                    - /url: https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/overview
+                  - link "Docs" [ref=f11e542] [cursor=pointer]:
+                    - /url: https://learn.microsoft.com/azure/ai-services/openai/
+              - generic [ref=f11e547]:
+                - generic [ref=f11e548]:
+                  - generic [ref=f11e549]:
+                    - heading "GitHub Copilot" [level=3] [ref=f11e550]
+                    - paragraph [ref=f11e551]: Copilot subscription and GitHub personal access / billing surfaces.
+                  - generic [ref=f11e552]: Not connected
+                - generic [ref=f11e553]:
+                  - generic [ref=f11e554]: "Auth: No auth detected"
+                  - generic [ref=f11e555]: "Availability: reference only"
+                - generic [ref=f11e556]:
+                  - button "Update Key" [ref=f11e557]
+                  - link "Copilot settings" [ref=f11e558] [cursor=pointer]:
+                    - /url: https://github.com/settings/copilot
+                  - link "Billing" [ref=f11e563] [cursor=pointer]:
+                    - /url: https://github.com/settings/billing
+                  - link "PATs" [ref=f11e568] [cursor=pointer]:
+                    - /url: https://github.com/settings/tokens
+                  - link "Docs" [ref=f11e573] [cursor=pointer]:
+                    - /url: https://docs.github.com/copilot
+              - generic [ref=f11e578]:
+                - generic [ref=f11e579]:
+                  - generic [ref=f11e580]:
+                    - heading "Antigravity" [level=3] [ref=f11e581]
+                    - paragraph [ref=f11e582]: Google Cloud Code Assist / Antigravity subscription and quota surfaces.
+                  - generic [ref=f11e583]: Not connected
+                - generic [ref=f11e584]:
+                  - generic [ref=f11e585]: "Auth: No auth detected"
+                  - generic [ref=f11e586]: "Availability: reference only"
+                - generic [ref=f11e587]:
+                  - button "Update Key" [ref=f11e588]
+                  - link "Code Assist" [ref=f11e589] [cursor=pointer]:
+                    - /url: https://console.cloud.google.com/
+                  - link "Google Cloud" [ref=f11e594] [cursor=pointer]:
+                    - /url: https://console.cloud.google.com/
+                  - link "Docs" [ref=f11e599] [cursor=pointer]:
+                    - /url: https://cloud.google.com/code-assist/docs
+              - generic [ref=f11e604]:
+                - generic [ref=f11e605]:
+                  - generic [ref=f11e606]:
+                    - heading "Kiro" [level=3] [ref=f11e607]
+                    - paragraph [ref=f11e608]: Kiro / AWS CodeWhisperer subscription and quota management links.
+                  - generic [ref=f11e609]: Not connected
+                - generic [ref=f11e610]:
+                  - generic [ref=f11e611]: "Auth: No auth detected"
+                  - generic [ref=f11e612]: "Availability: reference only"
+                - generic [ref=f11e613]:
+                  - button "Update Key" [ref=f11e614]
+                  - link "Kiro" [ref=f11e615] [cursor=pointer]:
+                    - /url: https://kiro.dev/
+                  - link "AWS Builder ID" [ref=f11e620] [cursor=pointer]:
+                    - /url: https://view.awsapps.com/start
+                  - link "Docs" [ref=f11e625] [cursor=pointer]:
+                    - /url: https://docs.aws.amazon.com/codewhisperer/
+              - generic [ref=f11e630]:
+                - generic [ref=f11e631]:
+                  - generic [ref=f11e632]:
+                    - heading "Kimi Coding" [level=3] [ref=f11e633]
+                    - paragraph [ref=f11e634]: Kimi Coding membership and usage overview.
+                  - generic [ref=f11e635]: Not connected
+                - generic [ref=f11e636]:
+                  - generic [ref=f11e637]: "Auth: No auth detected"
+                  - generic [ref=f11e638]: "Availability: reference only"
+                - generic [ref=f11e639]:
+                  - button "Update Key" [ref=f11e640]
+                  - link "Kimi" [ref=f11e641] [cursor=pointer]:
+                    - /url: https://kimi.com/
+                  - link "Coding" [ref=f11e646] [cursor=pointer]:
+                    - /url: https://kimi.com/
+                  - link "Docs" [ref=f11e651] [cursor=pointer]:
+                    - /url: https://platform.moonshot.ai/docs
+          - generic [ref=f11e656]:
+            - generic [ref=f11e657]: Model Pricing Dictionary
+            - table [ref=f11e664]:
+              - rowgroup [ref=f11e665]:
+                - row [ref=f11e666]:
+                  - columnheader "Model ID" [ref=f11e667]
+                  - columnheader "Context Window" [ref=f11e668]
+                  - columnheader "Input/1MT" [ref=f11e669]
+                  - columnheader "Output/1MT" [ref=f11e670]
+              - rowgroup [ref=f11e671]:
+                - row [ref=f11e672]:
+                  - cell [ref=f11e673]
+          - generic [ref=f11e676]:
+            - generic [ref=f11e677]:
+              - generic [ref=f11e678]: OAuth App Integrations
+              - button "Register New Client" [ref=f11e681]
+            - generic [ref=f11e683]:
+              - paragraph [ref=f11e686]: No global OAuth clients registered.
+              - paragraph [ref=f11e687]: OAuth flows for specific MCP endpoints are managed per-environment or dynamically requested via the Broker during Agent tool execution.
+  - region "Notifications alt+T"
+  - alert [ref=f11e688]

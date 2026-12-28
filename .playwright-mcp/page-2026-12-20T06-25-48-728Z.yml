@@ -1,0 +1,23 @@
+- generic [active] [ref=f12e1]:
+  - generic [ref=f12e2]:
+    - navigation [ref=f12e3]:
+      - link "borg" [ref=f12e5] [cursor=pointer]:
+        - /url: /dashboard
+      - switch "Switch to Enhanced view view" [ref=f12e7]: Parity view
+    - generic [ref=f12e10]:
+      - generic [ref=f12e11]:
+        - generic [ref=f12e12]:
+          - heading "Chronicle" [level=1] [ref=f12e13]
+          - paragraph [ref=f12e17]: Git commit log and working-tree status for the active Borg workspace.
+        - button "Refresh" [disabled]
+      - generic [ref=f12e18]:
+        - generic [ref=f12e20]:
+          - heading "Commit History" [level=2] [ref=f12e21]
+          - combobox [ref=f12e24]:
+            - option "Last 20"
+            - option "Last 30" [selected]
+            - option "Last 50"
+            - option "Last 100"
+        - heading "Working Tree" [level=2] [ref=f12e29]
+  - region "Notifications alt+T"
+  - alert [ref=f12e37]

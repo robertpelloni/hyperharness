@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../../../../../workspace/hyperharness/apps/web/src/utils/trpc.ts"],"sourcesContent":["export { trpc, resolveTrpcBaseUrl } from \"@borg/ui\";\r\nexport type { TrpcRouterProxy as TrpcClientShape } from \"@borg/ui\";\r\n"],"names":[],"mappings":"yCAAA,EAAA,CAAA,CAAA"}

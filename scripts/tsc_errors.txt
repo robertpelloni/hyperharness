@@ -1,0 +1,126 @@
+src/app/api/trpc/[trpc]/route.ts(1246,58): error TS7006: Parameter 'arg' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(57,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(62,27): error TS7006: Parameter '_result' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(62,36): error TS7006: Parameter 'variables' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(68,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(74,27): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(84,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/billing/page.tsx(90,27): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/app/dashboard/command/page.tsx(25,21): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/app/dashboard/command/page.tsx(34,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/command/page.tsx(72,9): error TS7006: Parameter 'cmd' implicitly has an 'any' type.
+src/app/dashboard/command/page.tsx(120,55): error TS7006: Parameter 'cmd' implicitly has an 'any' type.
+src/app/dashboard/context/page.tsx(29,18): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/context/page.tsx(38,18): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/context/page.tsx(47,18): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/health/page.tsx(228,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/integrations/integration-catalog.ts(299,4): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+src/app/dashboard/integrations/integration-catalog.ts(411,123): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+src/app/dashboard/logs/page.tsx(48,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/logs/page.tsx(267,121): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+src/app/dashboard/logs/page.tsx(270,121): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+src/app/dashboard/mcp/ai-tools/page.tsx(376,159): error TS2345: Argument of type '"success" | "muted" | "warning" | "danger"' is not assignable to parameter of type '"success" | "muted" | "warning"'.
+src/app/dashboard/mcp/inspector/page.tsx(132,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(136,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(142,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(147,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(153,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(159,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(165,21): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(169,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(207,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(218,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/inspector/page.tsx(228,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/page.tsx(587,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/page.tsx(648,92): error TS18047: 'preview.data' is possibly 'null'.
+src/app/dashboard/mcp/page.tsx(648,135): error TS18047: 'preview.data' is possibly 'null'.
+src/app/dashboard/mcp/scripts/page.tsx(61,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/scripts/page.tsx(67,21): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/app/dashboard/mcp/scripts/page.tsx(72,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/scripts/page.tsx(141,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(219,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(225,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(229,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(235,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(242,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(248,27): error TS7006: Parameter 'data' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(256,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(262,27): error TS7006: Parameter '_data' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(262,34): error TS7006: Parameter 'variables' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(271,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(284,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(298,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/search/page.tsx(307,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/mcp/system/page.tsx(38,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(95,36): error TS2345: Argument of type '{ createdAt: string; metadata: { source: string; type: string; }; }' is not assignable to parameter of type 'MemoryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(102,26): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(102,38): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(102,57): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(102,71): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(105,64): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(106,71): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(107,66): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(108,76): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(112,36): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(113,33): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(115,36): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(116,31): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(117,33): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(119,36): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(120,31): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(122,36): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(123,31): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(124,33): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(128,36): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(136,36): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(141,36): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(148,35): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(149,35): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(150,35): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(151,35): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(163,26): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(163,41): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(163,53): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(163,72): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(166,32): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(167,36): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(168,35): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(174,43): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(178,40): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(209,40): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(219,40): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(236,49): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(237,13): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(238,13): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(239,13): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(240,13): error TS2304: Cannot find name 'relatedObservationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(241,13): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(246,21): error TS2304: Cannot find name 'relatedObservationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(256,25): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(260,25): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(267,39): error TS2304: Cannot find name 'observationRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(338,39): error TS2304: Cannot find name 'factRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(356,39): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(382,39): error TS2304: Cannot find name 'summaryRecord'.
+src/app/dashboard/memory/memory-dashboard-utils.test.ts(473,46): error TS2304: Cannot find name 'promptRecord'.
+src/app/dashboard/memory/page.tsx(288,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/session/page.tsx(29,19): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/session/page.tsx(64,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/session/page.tsx(76,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/session/page.tsx(88,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/session/session-create-dialog.tsx(121,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(189,21): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(200,19): error TS7006: Parameter 'error' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(271,47): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(407,56): error TS7006: Parameter 'memory' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(411,84): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(412,88): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(432,93): error TS7006: Parameter 'fact' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(432,99): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/app/dashboard/session/session-details-dialog.tsx(476,107): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+src/app/dashboard/tests/page.tsx(113,18): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/app/dashboard/tests/page.tsx(117,18): error TS7006: Parameter 'err' implicitly has an 'any' type.
+src/lib/hypercode-runtime.test.ts(7,10): error TS2305: Module '"./hypercode-runtime"' has no exported member 'readLocalStartupProvenance'.
+src/lib/hypercode-runtime.test.ts(7,38): error TS2724: '"./hypercode-runtime"' has no exported member named 'resolveLockedHypercodeBase'. Did you mean 'resolveLockedHyperCodeBase'?
+../../packages/ui/src/components/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes' or its corresponding type declarations.
+../../packages/ui/src/components/toast.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toast' or its corresponding type declarations.

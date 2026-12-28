@@ -1,0 +1,75 @@
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\hyper\pnpm-lock.yaml as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * C:\Users\hyper\workspace\hyperharness\pnpm-lock.yaml
+   * C:\Users\hyper\workspace\pnpm-lock.yaml
+
+Turbopack build encountered 3 warnings:
+./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts:22:5
+The file pattern '/ROOT/workspace/hyperharness' matches 271880 files in [project]/workspace/hyperharness/apps/web
+[0m [90m 20 |[39m     process[33m.[39mcwd()[33m,[39m
+ [90m 21 |[39m     path[33m.[39mresolve(process[33m.[39mcwd()[33m,[39m [32m'..'[39m)[33m,[39m
+[31m[1m>[22m[39m[90m 22 |[39m     path[33m.[39mresolve(process[33m.[39mcwd()[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m)[33m,[39m
+ [90m    |[39m     [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 23 |[39m   ][33m;[39m
+ [90m 24 |[39m
+ [90m 25 |[39m   [36mfor[39m ([36mconst[39m candidate [36mof[39m candidates) {[0m
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  App Route:
+    ./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts
+    ./workspace/hyperharness/apps/web/src/app/api/prompts/route.ts
+
+  Server Component:
+    ./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts
+    ./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts
+
+
+./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts:37:10
+The file pattern '/ROOT/workspace/hyperharness' matches 271880 files in [project]/workspace/hyperharness/apps/web
+[0m [90m 35 |[39m   }
+ [90m 36 |[39m
+[31m[1m>[22m[39m[90m 37 |[39m   [36mreturn[39m path[33m.[39mresolve(process[33m.[39mcwd()[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m)[33m;[39m
+ [90m    |[39m          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 38 |[39m }
+ [90m 39 |[39m
+ [90m 40 |[39m [36mconst[39m [33mLEGACY_REPO_ROOT[39m [33m=[39m resolveRepoRoot()[33m;[39m[0m
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  App Route:
+    ./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts
+    ./workspace/hyperharness/apps/web/src/app/api/prompts/route.ts
+
+  Server Component:
+    ./workspace/hyperharness/apps/web/src/app/api/trpc/[trpc]/route.ts
+    ./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts
+
+
+./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts:9:42
+The file pattern '/ROOT/workspace/hyperharness' matches 271880 files in [project]/workspace/hyperharness/apps/web
+[0m [90m  7 |[39m [90m// Resolve the monorepo root safely without overly broad path traversals[39m
+ [90m  8 |[39m [36mfunction[39m getMonorepoRoot()[33m:[39m string {
+[31m[1m>[22m[39m[90m  9 |[39m     [36mreturn[39m process[33m.[39menv[33m.[39m[33mHYPERCODE_ROOT[39m [33m||[39m path[33m.[39mresolve(process[33m.[39mcwd()[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m)[33m;[39m
+ [90m    |[39m                                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 10 |[39m }
+ [90m 11 |[39m
+ [90m 12 |[39m [36mexport[39m [36masync[39m [36mfunction[39m fetchSubmodulesAction()[33m:[39m [33mPromise[39m[33m<[39m[33mSubmoduleInfo[39m[][33m>[39m {[0m
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  App Route:
+    ./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts
+    ./workspace/hyperharness/apps/web/src/app/api/prompts/route.ts
+
+  Server Component:
+    ./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts
+    ./workspace/hyperharness/apps/web/src/app/dashboard/submodules/actions.ts
+
+

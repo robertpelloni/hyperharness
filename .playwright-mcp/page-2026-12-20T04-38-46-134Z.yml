@@ -1,0 +1,15 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - navigation [ref=f4e3]:
+      - link "borg" [ref=f4e5] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f4e6]:
+        - generic [ref=f4e7]: 16 routes
+        - switch "Switch to Enhanced view view" [ref=f4e8]: Parity view
+    - generic [ref=f4e11]:
+      - generic [ref=f4e12]:
+        - heading "📊 Metrics" [level=1] [ref=f4e13]
+        - paragraph [ref=f4e14]: System performance telemetry and resource monitoring.
+      - generic [ref=f4e15]: Loading metrics...
+  - region "Notifications alt+T"
+  - alert [ref=f4e16]

@@ -1,0 +1,3 @@
+module.exports=[7824663,a=>{"use strict";var b=a.i(635342);a.i(7173458);var c=a.i(1636702);function d(){return(0,b.jsxs)("div",{className:"p-8 h-screen flex flex-col",children:[(0,b.jsx)("h1",{className:"text-3xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent",children:"Prompt Registry"}),(0,b.jsx)(c.PromptLibrary,{})]})}a.s(["default",()=>d])}];
+
+//# sourceMappingURL=workspace_hyperharness_apps_web_src_app_dashboard_prompts_page_tsx_3867e39c._.js.map
