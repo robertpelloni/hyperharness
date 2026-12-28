@@ -2,13 +2,16 @@
 
 ## Current Session Summary
 
+- **PROMPT ADOPTION v2 (2026-12-28)**: `prompt-cycle.txt` is now the NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`, copied from `prompts-lf.txt`). Supersedes the Dec 18 v1/v3 editions (old on-disk prompt-cycle.txt was 13,546 bytes / SHA `2c0ad6c3…`). Transition recorded in `report.md`. Builder loop continues from the next cycle on this prompt.
+- **Push BLOCKED (T3 credentials — Robert)**: `git push` fails — `gh` github.com token `HTTP 401 Bad credentials`, GCM `wincredman` cannot persist and no TTY for prompt. Unpushed: `17d5fff7` (report update) + the adoption commit. Run `gh auth login -h github.com` to unblock. Do not rotate tokens autonomously.
+- **Submodules**: `anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm` show nested dirty state (uninitialized/removed nested paths, nested pointer churn). Left untouched — not ours to reset.
 - **Loop tick 2026-12-20 (later)**: dead-nav / prompts-API / inspector-WS defect batch landed and pushed. See commit chain below.
 - **Commit chain (all pushed to origin/main 2026-12-20):**
   - `98a810d6` — *fix(web): kill dead nav 404s with honest UnbuiltSurface pages; add /api/prompts store; opt-in inspector WS*. 11 UnbuiltSurface placeholder routes; file-backed `GET/POST /api/prompts` (`data/prompts.json`); TrafficInspector WS made opt-in (no more default-`:4000` console error).
   - `0dcb92a6` — *fix(web): local tRPC compat fallbacks for 36 unmapped dashboard reads*. Full 59-procedure curl sweep 200.
   - `3f7d6073` — *fix(web+api): CORS allow dashboard :3200; metrics.getStats local fallback*. Real Node heap/RSS/load.
   - `7f44e1cc` — root `/` 307 → `/dashboard`; VERSION sync.
-- **This tick (in progress):** real git telemetry for `git.getStatus` / `git.getLog` in the tRPC compat layer (`apps/web/src/app/api/trpc/[trpc]/route.ts`) — `buildLocalGitStatus()` / `buildLocalGitLog()` via `execFileSync('git', …)`. Replacing the old honest-empty fallbacks that returned `{available:false}` / `{commits:[]}`.
+- **Git telemetry landed** (in `79c82f11`/`715f7f46` chain): `git.getStatus` / `git.getLog` / `logs.list` / `logs.summary` / `browser.status` / `session.health` are real. Remaining honest `compat-fallback` empties: `memory.*`, `tests.status`, `getTaskStatus`, `billing.getStatus`, `borgContext.getPrompt`.
 - **PROMPT ADOPTION v3 (2026-12-18)**: prompt-cycle.txt is canonical builder prompt v3 (One UI by Default, Robert Dec 18 FINAL 22:41), SHA-256 33c2adec2c05d3bdb87b05061deee4af519aa06ceed6b3f7d92422ca3f9f2340.
 - **System Tray Landed (f1e1c50b)**: internal/tray wired into `serve --tray`. Live: `hyperharness.exe serve --tray` running; `GET :8080/health` -> `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` (verified 2026-12-20).
 - **Loop armed**: cron job `dff94def` `*/30 * * * *` (user asked 29m, rounded to 30m). **Cron jobs vanish between ticks — re-arm and confirm with `cron list` every tick.**

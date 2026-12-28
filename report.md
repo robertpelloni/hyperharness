@@ -312,3 +312,30 @@
 **I did not attempt `gh auth login`, token rotation, or any credential change** â€” the autonomy ladder puts credentials at T3 (Robert only), and secrets never go into chat.
 
 **Ask for Robert:** run `gh auth login -h github.com` (or refresh the stored token), then I can push `7c258c3b` on the next tick. Until then the telemetry work is real and verified but only in the local tree.
+
+---
+
+## PROMPT ADOPTION v2 — 2026-12-28 (catch up / sync merge / builder loop)
+
+**Ruling (Dec 18, 2026, Robert):** governing prompt replaced with the NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`), superseding the Dec 18 v1/v3 editions.
+
+### 1. GET CAUGHT UP — **verified**
+- Read `report.md` (cycle chain 2026-12-20 ? 2026-12-22: tRPC compat maps, lazy-gate perf fix, real `logs.*`/`browser.status`/`session.health`/`git.*` telemetry), `HANDOFF.md`, `MEMORY.md`, `VERSION` (`0.5.0-alpha.7`), git log/status.
+- Done: 35/35 route crawl OK; 59/59 tRPC reads 200; dead-nav/unbuilt-surface fix; `/api/prompts` file store; inspector WS opt-in; lazy-gate (24.9s ? 0.6s); real logs NDJSON telemetry.
+- In flight at adoption: `prompt-cycle.txt` swap + this transition record; telemetry queue for `memory.*` / `tests.status` / `getTaskStatus` / `billing.getStatus` / `borgContext.getPrompt`.
+- Changed since last run: `origin/main` advanced to `715f7f46` (logs fix pushed out-of-band); local `17d5fff7` (report update) was unpushed.
+
+### 2. SYNC MERGE — **partial (push blocked), no conflicts**
+- **Fetched:** `origin/main` `412ea864..715f7f46`. Local `main` behind **0**, ahead **1** (`17d5fff7`). Nothing to pull/merge — **no merge conflicts**.
+- **Push blocked (T3 credential — ROBERT):** `git push origin main` fails. `gh auth status` = `HTTP 401: Bad credentials` (stored github.com token invalid). GCM `wincredman` store: `Unable to persist credentials`, and no TTY for interactive prompt. No `GH_TOKEN`/`GITHUB_TOKEN` in env. Windows Credential Manager has no git/github entries. **Did not attempt `gh auth login`, token rotation, or any credential change** (autonomy ladder T3). Ready to push once Robert refreshes the token: `17d5fff7` plus this adoption commit.
+- **Nothing overwritten.** Six submodules show nested dirty state left untouched (`anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm` — uninitialized/removed nested paths like `browser-extension`, `llama.cpp` pointer churn). Not staged, not reset. `git` used with `-c core.fsmonitor=false`; `-uno` discipline kept.
+- Note: prior report mentioned local `7c258c3b` unpushed — that SHA is **not in current history** (likely squashed/rewritten into the `715f7f46` chain which did reach origin). Current unpushed set is only `17d5fff7` + this commit.
+
+### 3. BUILDER LOOP — adopted
+- `prompt-cycle.txt` replaced with the new canonical builder prompt: **13,170 bytes, SHA-256 verified `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`** (source: `prompts-lf.txt`, byte-identical copy). Prior on-disk `prompt-cycle.txt` was 13,546 bytes / SHA `2c0ad6c3…` (report header's claimed v3 SHA `33c2adec…` was stale vs disk).
+- Loop continues from the next cycle on this prompt (29m cadence; cron jobs vanish between ticks — re-arm and confirm every tick).
+
+**Blockers requiring Robert:**
+1. **GitHub credentials (T3)** — refresh `gh auth login -h github.com` / valid token so pushes can land.
+2. **Muse.ai lane identity** — which side-chat lane is the hyperharness one? (unchanged; dual-agent sweep stays undispatched).
+3. **uiparity `parity|enhanced`** — organizational split wanted? (reorder/label only, never hide).

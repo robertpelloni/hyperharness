@@ -46,9 +46,9 @@ Before locking in major architectural calls, direction pivots, company playbooks
 
 ### A. Customer-Facing UI/UX & Dashboard Consolidation
 
-* **Parity-First, One UI by Default (Robert's Dec 18 FINAL ruling, 22:41 — supersedes both the old Standard/Advanced doctrine and the Dec 18 morning always-show removal):**
+* **Parity-First, Always-Show (Robert's Dec 18 ruling — supersedes the old Standard/Advanced doctrine):**
 * Match the layout, element placement, mental model, and core workflow of established competing products so users experience zero friction.
-* **Default: ONE user interface.** Most of the time nothing needs to be hidden under Advanced — every capability lives on the single surface. Organize with tabs, sections, anchors, and ordering — organizing is not hiding. A Simple/Advanced split is the exception, not the pattern: it happens only case-by-case, ruled per surface by Robert, never as a blanket mode system, and never as a feature-flag or tier gate. Never delete, disable, or narrow a feature to make a surface pass; fix the backing until reality matches the surface.
+* **Every capability is always shown.** There is no standard/advanced mode, no feature-flag or tier gate hiding functionality. Organize with tabs, sections, anchors, and ordering — organizing is not hiding. Never delete, disable, or narrow a feature to make a surface pass; fix the backing until reality matches the surface.
 
 * **Competitive Element Audit:** Before building or refactoring screens, map each element's user intent, visual placement, descriptive copy, and functional behavior against the parity baseline.
 * **High-Value Dashboard Consolidation:** Order navigation and controls strictly by **frequency of use** and **task criticality**. Group related concepts, place top-value capabilities in primary focal zones, put edge-case/admin controls in secondary sections (visible, not hidden), and consolidate fragmented dashboard views onto one unified page (partitioned only by major subproject).
