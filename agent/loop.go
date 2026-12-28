@@ -155,7 +155,7 @@ func CreateProvider(providerName string) (ai.Provider, string, string, error) {
 		{"google", "gemini-2.5-flash", []string{"GOOGLE_API_KEY", "GEMINI_API_KEY"}, func(k string) ai.Provider { return &ai.GeminiProvider{APIKey: k} }},
 		{"deepseek", "deepseek-chat", []string{"DEEPSEEK_API_KEY"}, func(k string) ai.Provider { return &ai.DeepSeekProvider{APIKey: k} }},
 		{"openrouter", "anthropic/claude-3.5-sonnet", []string{"OPENROUTER_API_KEY"}, func(k string) ai.Provider { return &ai.OpenRouterProvider{APIKey: k} }},
-		{"xiaomi", "mimo-v2.5-pro", []string{"XIAOMI_API_KEY", "MIMO_API_KEY"}, func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k} }},
+		{"xiaomi", "mimo-v2.6-pro", []string{"XIAOMI_API_KEY", "MIMO_API_KEY"}, func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k, BaseURL: xiaomiBaseFromEnv()} }},
 		{"ollama", "llama3:8b", []string{}, func(_ string) ai.Provider { return &ai.OllamaProvider{} }},
 		{"lmstudio", "local-model", []string{}, func(_ string) ai.Provider { return &ai.LMStudioProvider{} }},
 	}
@@ -202,8 +202,8 @@ func ResolveProvider() (ai.Provider, string, string, error) {
 		{"OPENAI_API_KEY", "openai", "gpt-4o", func(k string) ai.Provider { return openAIFromEnv(k) }},
 		{"DEEPSEEK_API_KEY", "deepseek", "deepseek-chat", func(k string) ai.Provider { return &ai.DeepSeekProvider{APIKey: k} }},
 		{"OPENROUTER_API_KEY", "openrouter", "anthropic/claude-3.5-sonnet", func(k string) ai.Provider { return &ai.OpenRouterProvider{APIKey: k} }},
-		{"XIAOMI_API_KEY", "xiaomi", "mimo-v2.5-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k} }},
-		{"MIMO_API_KEY", "xiaomi", "mimo-v2.5-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k} }},
+		{"XIAOMI_API_KEY", "xiaomi", "mimo-v2.6-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k, BaseURL: xiaomiBaseFromEnv()} }},
+		{"MIMO_API_KEY", "xiaomi", "mimo-v2.6-pro", func(k string) ai.Provider { return &ai.XiaomiProvider{APIKey: k, BaseURL: xiaomiBaseFromEnv()} }},
 	} {
 		if key := os.Getenv(c.envVar); key != "" {
 			m := c.dModel
@@ -416,6 +416,25 @@ func parseToolCalls(content string) []ParsedToolCall {
 		}
 	}
 	return calls
+}
+
+// xiaomiBaseFromEnv resolves the MiMo endpoint for the native Xiaomi
+// provider: XIAOMI_BASE_URL / MIMO_BASE_URL may hold a base URL or a full
+// chat-completions URL; empty keeps the provider default. The current
+// Token Plan lives on token-plan-sgp, not the legacy api.xiaomi.com host.
+func xiaomiBaseFromEnv() string {
+	base := os.Getenv("XIAOMI_BASE_URL")
+	if base == "" {
+		base = os.Getenv("MIMO_BASE_URL")
+	}
+	if base == "" {
+		return ""
+	}
+	base = strings.TrimRight(base, "/")
+	if strings.HasSuffix(base, "/chat/completions") {
+		return base
+	}
+	return base + "/chat/completions"
 }
 
 // parseFunctionDialect parses the <function=name><parameter=k>v</parameter>

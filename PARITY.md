@@ -20,3 +20,23 @@ anything unverified is labeled as such. (Initial version: Bobbi,
 - Behind: runtime soak, session persistence, prompt/registry drift (F4 proper fix), ecosystem.
 - The migration program (one tab at a time, five-point done-bar per tab)
   is the machine for closing the soak gap; this file is re-scored each pass.
+
+## Route matrix â€” same task, three ways to MiMo (2026-12-28, Bobbi)
+
+Task (identical for every route, one run each): connect the mcp tool to
+hypernexus, search "courses", call apex-ai-academy__list_courses, report
+the first course title. Correct answer: "Set up your first agent".
+Every passing run is corroborated in the gateway /stats tool-call count.
+
+| Route | Result | Wall time | Notes |
+|---|---|---|---|
+| HH â†’ MiMo DIRECT (native Xiaomi provider â†’ token-plan-sgp) | PASS | 26.0 s | Needed the F6 fix in ResolveProvider's own table (a second provider table existed and was patched first â€” both now fixed). First attempt failed on the stale default host api.xiaomi.com (DNS); second on a stale key copy (see F10). |
+| HH â†’ Bifrost â†’ pink LiteLLM â†’ MiMo | PASS | 32.8 s | The chain as it exists after the 2026-12-28 Bifrost fix (Bifrost's MiMo provider rides the LiteLLM hop â€” there is no direct Bifrostâ†’Xiaomi leg until Robert enters the new key in Bifrost admin). Slowest: two gateway hops + full HN tools/list pagination per cold process. |
+| HH â†’ pink LiteLLM â†’ MiMo | PASS | 21.6 s | Fastest of the three in this single-run comparison; fewest hops. This is the route AngelAgent's demo tenant uses. |
+
+Caveats: n=1 per route, cold MCP cache each run (159-page tools/list
+dominates the shared cost â€” see F8), home-network variance applies.
+Token counts are not comparable yet: `pipe` does not print usage (F11).
+Ordering held across the day's other runs too (LiteLLM route consistently
+the snappiest), but treat the gaps as indicative, not measured fact.
+

@@ -56,3 +56,28 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   env when launched from the fleet's WMI/bobbi context (VCS stamping fails
   otherwise). Not an HH defect; recorded so the next builder does not
   rediscover it.
+
+## 2026-12-28 (later) â€” route-matrix session (Bobbi, verified on pink)
+
+- **F6 [fixed â€” both tables]** The Xiaomi staleness lived in TWO provider
+  tables: patching the selection table (line ~158) did not affect
+  `ResolveProvider`'s own table (lines ~205â€“206), which pipe actually
+  uses. Both now default to mimo-v2.6-pro and honor
+  XIAOMI_BASE_URL/MIMO_BASE_URL via `xiaomiBaseFromEnv()`. Verified:
+  direct route completes the MCP task (26.0 s). Lesson filed for the
+  lane: HH has duplicate provider tables (agent/loop.go Ã—2,
+  internal/ai/llm.go, llm/providers.go) â€” deduplication is a real
+  refactor item, not a drive-by.
+- **F10 [trap â€” ops]** `C:\gateway\gateway.env` still holds the OLD
+  December MiMo key (tp-, 51 chars, quota-exhausted); the live key is the
+  renewed one (ttp-, 52) in hyper's registry Environment, which
+  start-gateway.ps1 prefers at launch. Anything reading the FILE value
+  directly gets instant 429s. File refresh is Robert's credential call;
+  flagged to main 2026-12-28.
+- **F11 [open]** `hypercode pipe` prints no token usage, though the loop
+  tracks totals internally. Route comparisons (and fleet cost accounting)
+  need usage on stdout or in the exit summary. Small fix, high value.
+- **Route matrix result:** all three MiMo routes pass the identical MCP
+  task â€” DIRECT 26.0 s, Bifrost chain 32.8 s, LiteLLM 21.6 s (n=1 each).
+  Full table in PARITY.md.
+
