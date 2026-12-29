@@ -32,7 +32,7 @@ Every passing run is corroborated in the gateway /stats tool-call count.
 |---|---|---|---|
 | HH â†’ MiMo DIRECT (native Xiaomi provider â†’ token-plan-sgp) | PASS | 26.0 s | Needed the F6 fix in ResolveProvider's own table (a second provider table existed and was patched first â€” both now fixed). First attempt failed on the stale default host api.xiaomi.com (DNS); second on a stale key copy (see F10). |
 | HH â†’ Bifrost â†’ pink LiteLLM â†’ MiMo | PASS | 32.8 s | The chain as it exists after the 2026-12-28 Bifrost fix (Bifrost's MiMo provider rides the LiteLLM hop â€” there is no direct Bifrostâ†’Xiaomi leg until Robert enters the new key in Bifrost admin). Slowest: two gateway hops + full HN tools/list pagination per cold process. |
-| HH â†’ pink LiteLLM â†’ MiMo | PASS | 21.6 s | Fastest of the three in this single-run comparison; fewest hops. This is the route AngelAgent's demo tenant uses. |
+| HH â†’ pink LiteLLM â†’ MiMo | PASS (route RETIRED 2026-12-29 - LiteLLM removed everywhere on Robert's ruling; pilot now runs the DIRECT route) | 21.6 s | Fastest of the three in this single-run comparison; fewest hops. This is the route AngelAgent's demo tenant uses. |
 
 Caveats: n=1 per route, cold MCP cache each run (159-page tools/list
 dominates the shared cost â€” see F8), home-network variance applies.
