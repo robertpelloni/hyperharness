@@ -8,3 +8,4 @@
 
 ✓ Starting...
 ✓ Ready in 5.1s
+ ELIFECYCLE  Command failed with exit code 4294967295.

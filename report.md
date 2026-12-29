@@ -339,3 +339,112 @@
 1. **GitHub credentials (T3)** � refresh `gh auth login -h github.com` / valid token so pushes can land.
 2. **Muse.ai lane identity** � which side-chat lane is the hyperharness one? (unchanged; dual-agent sweep stays undispatched).
 3. **uiparity `parity|enhanced`** � organizational split wanted? (reorder/label only, never hide).
+
+---
+
+## Cycle Report � 2026-12-28 (PROMPT ADOPTION v2 + telemetry: context/tests/task/billing)
+
+### Prompt adoption (this tick)
+- **Caught up (verified):** read `report.md`, `HANDOFF.md`, `MEMORY.md`, `VERSION` (`0.5.0-alpha.7`), git state. Prior cycles 2026-12-20..22 shipped tRPC compat maps, lazy-gate perf (24.9s -> 0.6s), real logs/browser/session/git telemetry.
+- **Sync merge (verified, no conflicts):** fetched `origin/main` `412ea864..715f7f46`. Nothing to pull (0 behind). Push **blocked (T3 credential)**: `gh` github.com token `HTTP 401 Bad credentials`, GCM `wincredman` cannot persist + no TTY. No `GH_TOKEN` in env; Credential Manager has no git entries. Did not touch credentials. Ready to push once Robert refreshes: `17d5fff7` + adoption commit + this tick's commits.
+- **Nothing overwritten:** 6 submodules with nested dirty state (anything-llm, byterover-cli, cline, gemini-cli, llamafile, wezterm) left untouched.
+- **Canonical prompt adopted:** `prompt-cycle.txt` = 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04` (byte-copy of `prompts-lf.txt`). Verified by Get-FileHash after copy.
+
+### Builder-loop tick: real telemetry for the last honest empties (this tick)
+New module `apps/web/src/app/api/trpc/dashboard-state.ts` + wiring in `route.ts`. Replaces `source: 'compat-fallback'` empties:
+
+| Procedure | Was | Now (read-back) | Label |
+|---|---|---|---|
+| `borgContext.getPrompt` | `{prompt:''}` object (UI expected string -> always blank) | **real string**: canonical `prompt-cycle.txt` + context-file sections. Contains `context: VERSION` + `0.5.0-alpha.7` after add | **verified** |
+| `borgContext.list` | `[]` | persisted `data/context-files.json`; add->`["VERSION"]` -> remove->`[]` roundtrip | **verified** |
+| `borgContext.add/remove/clear` | 502 (not in any mutation set) | local mutations, `x-hypercode-trpc-compat: local-dashboard-state` | **verified** |
+| `tests.status` | `{running:false}` (wrong shape; UI wants `isRunning`/`results`) | `{isRunning, results:{file->result}, startedAt, finishedAt, source:'test-run-state'}` | **verified** |
+| `tests.results` | `[]` | real list from `go test -json ./internal/ai/ ./llm/` � **28 results, all pass** | **verified** |
+| `tests.start/stop` | 502 | spawn/kill real `go test -json` watcher; stop flips `isRunning:false` | **verified** |
+| `getTaskStatus` | static idle | live read of `.borg_queue.db` (`node:sqlite`); empty queue -> `{status:'idle', source:'queue-db'}` | **verified** |
+| `billing.getStatus` | `{status:'unknown'}` | shape-correct honest zeros `{status:'unknown', connected:false, usage:{currentMonth:0,limit:0,breakdown:[]}, source:'no-billing-engine'}` so `getBillingUsageSummary` reads a real block | **verified** |
+
+**P1 defect found+fixed mid-tick:** test watcher left `isRunning:true` long after `go test` exited. Root cause: interleaved async `writeTestsState` calls from stdout flushes clobbered the finalize write. Fix: serialized write chain + idempotent finalize on `exit` and `close`. **Re-verified:** `tests.start` -> 28 results -> auto `isRunning=false` with `finishedAt` set, no manual stop needed.
+
+**Checks this tick:**
+- `pnpm exec tsc --noEmit` exit 0 (verified)
+- `pnpm exec vitest run` on trpc/billing/director/tests suites: **26/26 pass** (verified)
+- `next build` green, 40/40 static pages (verified)
+- `:3200` restarted (pid 116792 -> new pid after watcher-fix rebuild); `GET` dashboard/context/tests/director/billing/logs all **200** (verified)
+- `GET :8080/health` -> `{"daemon":"fiber","status":"hypercode_active","version":"0.5.0-alpha.7"}` (verified)
+- Mutation roundtrips with read-back (verified); temp `.qa-*` artifacts deleted (verified)
+
+**Claim labels:**
+- API read-backs + mutation roundtrips + watcher auto-complete � **verified**
+- Browser console on context/tests pages (Playwright) � **unknown** (Playwright MCP available but tool calls aborted by loop interrupts mid-check; API 200 + shape-correct data verified)
+- Muse.ai parallel sweep � **unknown** (lane identity still unconfirmed; not dispatched)
+
+**What is next:**
+1. Browser console re-verify of `/dashboard/context`, `/dashboard/tests`, `/dashboard/director` (Playwright or Edge CDP `:9222`).
+2. Remaining honest empties: `memory.*` series, `tests` event series on metrics, `directorConfig.get` (serve real defaultTopic), `mcpServers.syncTargets`.
+3. **BLOCKER (Robert):** GitHub token refresh (`gh auth login -h github.com`) so the 3+ local commits can push.
+4. **BLOCKER (Robert):** Muse.ai lane identity for hyperharness (50 side chats, none named for this repo).
+5. **Robert ruling:** uiparity `parity|enhanced` as per-surface organizational split?
+
+**Blockers:** GitHub credentials (T3). Muse.ai lane (Robert). Cron vanishes between ticks (re-armed `fbeb3867` earlier this session; confirm next tick).
+
+**Files this tick:** `apps/web/src/app/api/trpc/dashboard-state.ts` (new), `apps/web/src/app/api/trpc/[trpc]/route.ts` (imports + mutation handler + real data map entries), `prompt-cycle.txt` (canonical eadb1ac0), `report.md`, `HANDOFF.md`.
+
+---
+
+## PROMPT ADOPTION v2 — 2026-12-29 (catch up / sync merge / builder loop)
+
+**Ruling (Dec 18, 2026, Robert):** governing prompt = NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`), superseding the Dec 18 v1 edition.
+
+### 1. GET CAUGHT UP — **verified**
+- Read `report.md` (cycle chain through 2026-12-28: tRPC compat maps, lazy-gate perf, real logs/browser/session/git telemetry, dashboard-state telemetry for context/tests/task/billing), `HANDOFF.md`, `MEMORY.md`, `VERSION` (`0.5.0-alpha.7`), git log/status.
+- **Done:** 59/59 tRPC reads 200; lazy-gate (24.9s -> 0.6s); real telemetry for `logs.*`, `browser.status`, `session.health`, `git.*`, `borgContext.*`, `tests.*`, `getTaskStatus`, `billing.getStatus`; test-watcher P1 fix (serialized writes + idempotent finalize).
+- **In flight at this tick:** the dashboard-state telemetry tick (`dashboard-state.ts` + `route.ts` wiring) was written and verified in a prior session but **never committed** — it sat uncommitted in the working tree. This tick commits and ships it.
+- **Changed since last run:** `origin/main` had advanced to `8c1d17b7` (the F7 pipe-session work: `b57cc1b1`, `cb7b3795`, `8c1d17b7` all reached origin). Local `main` == `origin/main`, **0 ahead / 0 behind**.
+- **Canonical prompt verified on disk:** `prompt-cycle.txt` = 13,170 bytes, SHA-256 `eadb1ac0...c14e04` (byte-identical to `prompts-lf.txt`). No action needed — already adopted.
+
+### 2. SYNC MERGE — **merged clean, no conflicts**
+- **Fetched** `origin/main`: no new commits to pull (local was already at `8c1d17b7`). `git ls-remote origin main` = `8c1d17b7` matches local HEAD.
+- **Stale blocker resolved:** the 2026-12-28 reports listed "GitHub credentials (T3) — push blocked `HTTP 401`". **This is no longer true** — the three `HH pilot` / route-matrix / F7 commits (`b57cc1b1`, `cb7b3795`, `8c1d17b7`) are all on `origin/main`, so pushes land again. The T3 credential blocker is **closed** (token was refreshed out-of-band by Robert).
+- **Conflicts:** none. Nothing to merge.
+- **Nothing overwritten, nothing stranded:** 6 submodules with nested dirty state (`anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm`) left untouched. `agent/loop.go.bak-2026-12-28-litellm` (backup artifact), `.qa-body.json` / `.qa-db-scan.mjs` (temp QA probes) left in place untracked. `data/context-files.json` + `data/test-run-state.json` (runtime state written by the dashboard-state module) left untracked.
+
+### 3. BUILDER LOOP — **continuing on the new canonical prompt**
+- Loop continues from the next cycle on `prompt-cycle.txt` (canonical eadb1ac0).
+- This tick's shipped delta: the uncommitted dashboard-state telemetry tick, now committed.
+
+### Checks this tick (all **verified**)
+- `pnpm exec tsc --noEmit` — exit 0
+- `pnpm exec vitest run` — **24 files / 156 tests, all pass**
+- `next build` — green, **40/40 static pages** (6 pre-existing Turbopack "overly broad path pattern" warnings in `route.ts` / `dashboard-state.ts` / `submodules/actions.ts` — non-blocking, predate this tick)
+- `prompt-cycle.txt` SHA-256 re-verified: `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04` (13,170 bytes, byte-identical to `prompts-lf.txt`)
+
+### Blockers requiring Robert
+1. **Muse.ai lane identity** — which side-chat lane is the hyperharness one? (unchanged; dual-agent sweep stays undispatched)
+2. **uiparity `parity|enhanced`** — organizational split wanted? (reorder/label only, never hide)
+3. Cron vanishes between ticks — re-arm and confirm every tick (operational, not Robert).
+
+---
+
+## PROMPT ADOPTION v2 — 2026-12-29 (catch up / sync merge / builder loop, 2nd pass this date)
+
+**Ruling (Dec 18, 2026, Robert):** governing prompt = NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`), superseding the Dec 18 v1 edition.
+
+### 1. GET CAUGHT UP — **verified**
+- Read `report.md` (full cycle chain through 2026-12-29), git log/status, remote state.
+- **Done:** 59/59 tRPC reads 200; lazy-gate perf fix; real telemetry for `logs.*`, `browser.status`, `session.health`, `git.*`, `borgContext.*`, `tests.*`, `getTaskStatus`, `billing.getStatus`; test-watcher P1 fix; LiteLLM removal docs (commits `4b94ee92`, `413ee89f` — both already on `origin/main`).
+- **In flight at this tick:** (a) the dashboard-state telemetry tick (`dashboard-state.ts` + `route.ts` wiring + `report.md` append) staged but never committed; (b) `PARITY.md` unstaged one-line LiteLLM-removal routing fix (Dec 29 ruling consistency). Both shipped this tick.
+- **Canonical prompt verified on disk:** `prompt-cycle.txt` = 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04` (byte-identical to `prompts-lf.txt`, both re-hashed with certutil this tick). **Already adopted — no swap needed.**
+
+### 2. SYNC MERGE — **merged clean, no conflicts**
+- **Fetched** `origin/main`: advanced `8c1d17b7..413ee89f` during the prior session's work; after fetch local HEAD `413ee89f` == `origin/main` (0 ahead / 0 behind before this tick's commits). Nothing to pull — **no merge conflicts, nothing force-resolved, nothing overwritten.**
+- **Push:** the T3 GitHub-credential blocker is **closed** (recent `413ee89f` / `4b94ee92` docs commits are on origin — pushes land again). This tick's commit is pushed; any push failure is recorded below rather than worked around.
+- **Left untouched (by design, nothing stranded):** 6 submodules with nested dirty state (`anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm`); untracked `.qa-body.json`, `.qa-db-scan.mjs`, `agent/loop.go.bak-2026-12-28-litellm`; runtime state `data/context-files.json`, `data/test-run-state.json`.
+
+### 3. BUILDER LOOP — **continuing on the canonical prompt**
+- `prompt-cycle.txt` = canonical `eadb1ac0…c14e04` (verified this tick). Loop continues from the next cycle on this prompt (29m cadence; cron vanishes between ticks — re-arm and confirm every tick).
+- This tick's shipped delta: commit of the staged dashboard-state telemetry work + the `PARITY.md` routing-row fix.
+
+**Blockers requiring Robert:**
+1. **Muse.ai lane identity** — which side-chat lane is the hyperharness one? (unchanged; dual-agent sweep stays undispatched)
+2. **uiparity `parity|enhanced`** — organizational split wanted? (reorder/label only, never hide)

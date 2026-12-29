@@ -8,6 +8,19 @@ import { promisify } from 'node:util';
 
 import { normalizeImportedServerType } from '../../../../lib/mcp-import';
 import { resolveUpstreamBases } from '../../../../lib/trpc-upstream';
+import {
+  addContextFile,
+  buildBillingStatus,
+  buildContextPrompt,
+  buildTaskStatus,
+  buildTestsResultsList,
+  clearContextFiles,
+  readContextFiles,
+  readTestsState,
+  removeContextFile,
+  startTestsRun,
+  stopTestsRun,
+} from '../dashboard-state';
 
 export const runtime = 'nodejs';
 
@@ -240,6 +253,14 @@ const LOCAL_COMPAT_MUTATION_PROCEDURES = new Set([
   ...LOCAL_MCP_MUTATION_PROCEDURES,
   ...LOCAL_OPERATOR_MUTATION_PROCEDURES,
 ]);
+// Dashboard-state mutations backed by data/*.json stores (see dashboard-state.ts).
+const LOCAL_DASHBOARD_STATE_MUTATION_PROCEDURES = new Set([
+  'borgContext.add',
+  'borgContext.remove',
+  'borgContext.clear',
+  'tests.start',
+  'tests.stop',
+]);
 
 const LEGACY_MCP_SERVERS_LIST_PROCEDURES = [
   'mcpServers.list',
@@ -299,7 +320,10 @@ function isLegacyMcpRequest(req: Request): boolean {
 function canFallbackLocally(req: Request): boolean {
   const procedures = getProcedureNames(req);
   return procedures.length > 0 && procedures.every((name) =>
-    LOCAL_COMPAT_PROCEDURES.has(name) || LOCAL_COMPAT_MUTATION_PROCEDURES.has(name) || name === 'mcpServers.bulkImport',
+    LOCAL_COMPAT_PROCEDURES.has(name) ||
+    LOCAL_COMPAT_MUTATION_PROCEDURES.has(name) ||
+    LOCAL_DASHBOARD_STATE_MUTATION_PROCEDURES.has(name) ||
+    name === 'mcpServers.bulkImport',
   );
 }
 
@@ -1443,12 +1467,15 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'audit.list': [],
     // normalizeDirectorAutonomyLevel expects the raw string 'high'|'medium'|'low'.
     'autonomy.getLevel': 'unknown',
-    'billing.getStatus': { status: 'unknown', source: 'compat-fallback' },
+    // Honest zeros shaped for getBillingUsageSummary — no billing engine here.
+    'billing.getStatus': buildBillingStatus(),
     'billing.getCostHistory': [],
     'billing.getModelPricing': [],
     'billing.getTaskRoutingRules': [],
-    'borgContext.list': [],
-    'borgContext.getPrompt': { prompt: '', source: 'compat-fallback' },
+    // Real persisted context-file set + assembled prompt string (the Context
+    // page reads `typeof data === 'string'`, so getPrompt must be a string).
+    'borgContext.list': neededKeys.has('borgContext.list') ? await readContextFiles() : [],
+    'borgContext.getPrompt': neededKeys.has('borgContext.getPrompt') ? await buildContextPrompt() : '',
     // Real Edge CDP attachment state (live `/json/list` page count).
     'browser.status': neededKeys.has('browser.status')
       ? await buildRealBrowserStatus()
@@ -1481,9 +1508,17 @@ async function buildLocalCompatResponse(req: Request, body?: string): Promise<Re
     'memory.searchSessionSummaries': [],
     'memory.searchUserPrompts': [],
     'skills.list': [],
-    'tests.status': { running: false, source: 'compat-fallback' },
-    'tests.results': [],
-    'getTaskStatus': { status: 'idle', taskId: null, progress: 0, source: 'compat-fallback' },
+    // Real `go test -json` watcher state (data/test-run-state.json).
+    'tests.status': neededKeys.has('tests.status')
+      ? await readTestsState()
+      : { isRunning: false, results: {}, startedAt: null, finishedAt: null, source: 'not-requested' },
+    'tests.results': neededKeys.has('tests.results')
+      ? buildTestsResultsList(await readTestsState())
+      : [],
+    // Real queue-db read — idle when .borg_queue.db has no pending/running jobs.
+    'getTaskStatus': neededKeys.has('getTaskStatus')
+      ? await buildTaskStatus()
+      : { status: 'idle', taskId: null, progress: 0, source: 'not-requested' },
     // Honest empty: no client config files were probed this runtime.
     'mcpServers.syncTargets': [],
   };
@@ -1904,6 +1939,51 @@ async function tryLocalOperatorMutation(req: Request, body: string | undefined):
   });
 }
 
+/**
+ * borgContext.add/remove/clear + tests.start/stop — persisted dashboard-state
+ * mutations (data/context-files.json, data/test-run-state.json). These used to
+ * fall through to upstream 502s from the Context and Tests pages.
+ */
+async function tryLocalDashboardStateMutation(req: Request, body: string | undefined): Promise<Response | null> {
+  const procedures = getProcedureNames(req);
+  const procedureName = procedures[0] ?? '';
+  if (req.method !== 'POST' || procedures.length !== 1 || !LOCAL_DASHBOARD_STATE_MUTATION_PROCEDURES.has(procedureName)) {
+    return null;
+  }
+
+  const input = extractTrpcRequestInput(body, req);
+  const inputRecord = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+
+  let data: unknown;
+  if (procedureName === 'borgContext.add') {
+    const filePath = typeof inputRecord.filePath === 'string' ? inputRecord.filePath : '';
+    if (!filePath.trim()) {
+      return buildTrpcResponse(req, undefined, {
+        status: 400,
+        statusText: 'filePath required',
+        headers: { 'x-hypercode-trpc-compat': 'local-dashboard-state' },
+      });
+    }
+    data = await addContextFile(filePath.trim());
+  } else if (procedureName === 'borgContext.remove') {
+    const filePath = typeof inputRecord.filePath === 'string' ? inputRecord.filePath : '';
+    data = await removeContextFile(filePath);
+  } else if (procedureName === 'borgContext.clear') {
+    data = await clearContextFiles();
+  } else if (procedureName === 'tests.start') {
+    data = await startTestsRun();
+  } else if (procedureName === 'tests.stop') {
+    data = await stopTestsRun();
+  } else {
+    return null;
+  }
+
+  return buildTrpcResponse(req, data, {
+    status: 200,
+    headers: { 'x-hypercode-trpc-compat': 'local-dashboard-state' },
+  });
+}
+
 async function tryLocalManagedServerMutation(req: Request, body: string | undefined): Promise<Response | null> {
   const procedures = getProcedureNames(req);
   if (req.method !== 'POST' || procedures.length !== 1 || !LOCAL_MCP_MUTATION_PROCEDURES.has(procedures[0] ?? '')) {
@@ -2161,6 +2241,11 @@ async function handler(req: Request): Promise<Response> {
     const localOperatorMutationResponse = await tryLocalOperatorMutation(req, body);
     if (localOperatorMutationResponse) {
       return localOperatorMutationResponse;
+    }
+
+    const localDashboardStateMutationResponse = await tryLocalDashboardStateMutation(req, body);
+    if (localDashboardStateMutationResponse) {
+      return localDashboardStateMutationResponse;
     }
 
     const localManagedMutationResponse = await tryLocalManagedServerMutation(req, body);
