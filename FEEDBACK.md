@@ -95,3 +95,15 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   the loop accumulators stay at zero. Fleet cost accounting still needs
   a usage source (LiteLLM response headers or a non-streaming final
   call). Not a pilot blocker.
+
+## 2026-12-29 - LiteLLM removed everywhere (Robert ruling)
+
+- Robert: "dont use litellm for bifrost please or litellm at all really".
+  HH consequences: the pilot tab route is now MiMo DIRECT (native Xiaomi
+  provider, token-plan-sgp) - the Dec 28 matrix route 1. The loop no
+  longer reads the LiteLLM gateway key; it takes MIMO_API_KEY from the
+  user registry env and clears OPENAI_* so ResolveProvider picks the
+  Xiaomi branch. The LiteLLM route (route 3 in the matrix) is RETIRED:
+  it remains in the matrix table as a dated historical result, not an
+  available route. Pink LiteLLM service stopped after AA and Bifrost
+  were re-piped (AA direct, Bifrost direct pending Robert key entry).
