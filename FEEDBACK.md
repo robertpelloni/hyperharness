@@ -81,3 +81,17 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   task â€” DIRECT 26.0 s, Bifrost chain 32.8 s, LiteLLM 21.6 s (n=1 each).
   Full table in PARITY.md.
 
+## 2026-12-29 - HH fleet pilot, bar 1 (Bobbi, verified on pink)
+
+- **F7 [fixed]** Session persistence for headless pipe: agent loop gained
+  History() / LoadHistory() / Totals(); `pipe` gained --session <file>
+  (load before, atomic save after - including on error), --fresh, --dir,
+  and --max-turns. Agent events (deltas, tool calls) stream to stdout so
+  a supervisor sees live progress. Proof: two sequential pipe processes
+  sharing one session file - run 1 stored a codeword, run 2 loaded the
+  session and answered it; history grew 2 -> 4 messages.
+- **F11 [re-confirmed live]** Totals() reads 0 in / 0 out on the LiteLLM
+  streaming route - the provider returns no usage in stream chunks, so
+  the loop accumulators stay at zero. Fleet cost accounting still needs
+  a usage source (LiteLLM response headers or a non-streaming final
+  call). Not a pilot blocker.

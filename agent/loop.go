@@ -133,6 +133,39 @@ func (l *AgentLoop) OnEvent(listener LoopEventListener) {
 	l.listeners = append(l.listeners, listener)
 }
 
+// History returns the conversation messages after the system prompt.
+// Used by headless session persistence (cmd/pipe --session): the system
+// prompt is rebuilt fresh by NewAgentLoop on every process start, so it
+// is never part of the stored history.
+func (l *AgentLoop) History() []ai.Message {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if len(l.messages) <= 1 {
+		return nil
+	}
+	out := make([]ai.Message, len(l.messages)-1)
+	copy(out, l.messages[1:])
+	return out
+}
+
+// LoadHistory replaces the conversation with a previously stored
+// history (see History). The freshly built system prompt is kept.
+func (l *AgentLoop) LoadHistory(msgs []ai.Message) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if len(l.messages) == 0 {
+		l.messages = []ai.Message{{Role: "system", Content: ""}}
+	}
+	l.messages = append(l.messages[:1], msgs...)
+}
+
+// Totals returns cumulative token usage for this loop.
+func (l *AgentLoop) Totals() (in, out int, cost float64) {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.totalInTok, l.totalOutTok, l.totalCost
+}
+
 func (l *AgentLoop) emit(event LoopEvent) {
 	l.mu.RLock()
 	listeners := l.listeners
