@@ -3,7 +3,7 @@
 ## Current Session Summary
 
 - **PROMPT ADOPTION v2 (2026-12-28)**: `prompt-cycle.txt` is now the NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`, copied from `prompts-lf.txt`). Supersedes the Dec 18 v1/v3 editions (old on-disk prompt-cycle.txt was 13,546 bytes / SHA `2c0ad6c3…`). Transition recorded in `report.md`. Builder loop continues from the next cycle on this prompt.
-- **Push BLOCKED (T3 credentials — Robert)**: `git push` fails — `gh` github.com token `HTTP 401 Bad credentials`, GCM `wincredman` cannot persist and no TTY for prompt. Unpushed: `17d5fff7` (report update) + the adoption commit. Run `gh auth login -h github.com` to unblock. Do not rotate tokens autonomously.
+- **Push: WORKING (T3 closed 2026-12-29)**: the earlier `HTTP 401` credential blocker is resolved out-of-band by Robert — commits `413ee89f`, `4b94ee92`, `8c1d17b7`, `c425e34f` are all on `origin/main`. Do not rotate tokens autonomously.
 - **Submodules**: `anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm` show nested dirty state (uninitialized/removed nested paths, nested pointer churn). Left untouched — not ours to reset.
 - **Loop tick 2026-12-20 (later)**: dead-nav / prompts-API / inspector-WS defect batch landed and pushed. See commit chain below.
 - **Commit chain (all pushed to origin/main 2026-12-20):**

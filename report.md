@@ -448,3 +448,27 @@ New module `apps/web/src/app/api/trpc/dashboard-state.ts` + wiring in `route.ts`
 **Blockers requiring Robert:**
 1. **Muse.ai lane identity** — which side-chat lane is the hyperharness one? (unchanged; dual-agent sweep stays undispatched)
 2. **uiparity `parity|enhanced`** — organizational split wanted? (reorder/label only, never hide)
+
+---
+
+## PROMPT ADOPTION v2 - 2026-12-29 (catch up / sync merge / builder loop, 3rd pass this date)
+
+**Ruling (Dec 18, 2026, Robert):** governing prompt = NEW canonical builder prompt (improved edition, 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04`), superseding the Dec 18 v1 edition.
+
+### 1. GET CAUGHT UP - **verified**
+- Read `report.md` (cycle chain through 2026-12-29 2nd pass), `HANDOFF.md` state, git log/status, remote state (`git ls-remote origin main`).
+- **Done:** 59/59 tRPC reads 200; lazy-gate perf fix; real telemetry for `logs.*`, `browser.status`, `session.health`, `git.*`, `borgContext.*`, `tests.*`, `getTaskStatus`, `billing.getStatus`; test-watcher P1 fix; LiteLLM removal docs (Dec 29 ruling); F7b dashboard-state telemetry tick (`c425e34f`).
+- **In flight at this tick:** commit `c425e34f` (F7b: real dashboard-state telemetry + PARITY routing fix + PROMPT ADOPTION v2 record) was local-only, 1 ahead of `origin/main` (`413ee89f`). This tick pushes it.
+- **Canonical prompt verified on disk:** `prompt-cycle.txt` = 13,170 bytes, SHA-256 `eadb1ac0258f0b376a914ef4eb6907750c9671f63719e8f0fcd9b472d3c14e04` (byte-identical to `prompts-lf.txt`; both re-hashed with certutil this tick). **Already adopted - no swap needed.**
+
+### 2. SYNC MERGE - **merged clean, no conflicts**
+- **Fetched** `origin/main`: remote still at `413ee89f`; local 1 ahead (`c425e34f`), 0 behind. **Nothing to pull - no merge conflicts, nothing force-resolved, nothing overwritten.**
+- **Push:** this transition-record commit + `c425e34f` pushed together; push result recorded in the git log of the tick.
+- **Left untouched (by design, nothing stranded):** 6 submodules with nested dirty state (`anything-llm`, `byterover-cli`, `cline`, `gemini-cli`, `llamafile`, `wezterm`); untracked `.qa-body.json`, `.qa-commitmsg.txt`, `.qa-db-scan.mjs`, `.qa-esc-check.mjs`, `agent/loop.go.bak-2026-12-28-litellm`; runtime state `data/context-files.json`, `data/test-run-state.json`.
+
+### 3. BUILDER LOOP - **continuing on the canonical prompt**
+- `prompt-cycle.txt` = canonical `eadb1ac0...c14e04` (verified this tick). Loop continues from the next cycle on this prompt (29m cadence; cron vanishes between ticks - re-arm and confirm every tick).
+
+**Blockers requiring Robert (unchanged):**
+1. **Muse.ai lane identity** - which side-chat lane is the hyperharness one? (dual-agent sweep stays undispatched)
+2. **uiparity `parity|enhanced`** - organizational split wanted? (reorder/label only, never hide)
