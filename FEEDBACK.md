@@ -1,19 +1,19 @@
-# FEEDBACK.md — HyperHarness tuning inbox
+# FEEDBACK.md â€” HyperHarness tuning inbox
 
 Every item: dated, sourced, statused. Sources in authority order:
 Robert's seat verdicts > HH structured logs > lane observations > verification passes.
-Worked by the hyperharness lane in a recurring tuning pass: fix → test → commit → mark.
+Worked by the hyperharness lane in a recurring tuning pass: fix â†’ test â†’ commit â†’ mark.
 
-## 2026-12-28 — HH pilot session (Bobbi, HyperNexus lane, verified on pink)
+## 2026-12-28 â€” HH pilot session (Bobbi, HyperNexus lane, verified on pink)
 
 - **F1 [fixed]** No OpenAI-compatible base-URL support: `agent.ResolveProvider`
   ignored `OPENAI_BASE_URL`, so HH could not use the pink LiteLLM gateway
   (or any custom OpenAI-wire endpoint). Fixed: `openAIFromEnv` honors
   `OPENAI_BASE_URL` (base or full /chat/completions URL) + `OPENAI_MODEL`.
-  Verified: `hypercode pipe` answered via LiteLLM → MiMo (mimo-pro).
+  Verified: `hypercode pipe` answered via LiteLLM â†’ MiMo (mimo-pro).
 - **F2 [fixed]** Streaming self-deadlock: the StreamChat chunk callback in
   `AgentLoop.Run` wrapped `emit()` in `l.mu.Lock()` while `emit()` takes
-  `l.mu.RLock()` — Go RWMutex is not reentrant, so the first streamed chunk
+  `l.mu.RLock()` â€” Go RWMutex is not reentrant, so the first streamed chunk
   deadlocked the process ("all goroutines are asleep"). Almost certainly
   means pipe mode had never completed against a live streaming provider.
   Fixed by removing the redundant lock (emit self-synchronizes).
@@ -24,10 +24,10 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   `~/.borg/mcp.json` (stdio via command, streamable HTTP via new `url`
   field), tools/list with pagination + cache, search, and real tools/call
   routing. Verified end-to-end: HH connected to https://hypernexus.site/mcp
-  (15,888 tools), searched, and called apex-ai-academy__list_courses —
+  (15,888 tools), searched, and called apex-ai-academy__list_courses â€”
   corroborated in the gateway's own /stats (call #2, 316 ms, no error).
 - **F4 [fixed]** The system prompt's tool list is a HARDCODED 15-tool subset
-  ("Available: read, write, edit, bash, ...") decoupled from the registry —
+  ("Available: read, write, edit, bash, ...") decoupled from the registry â€”
   the model cannot use tools it is never told about (this hid `mcp`).
   Interim fix: `mcp` + its calling contract added to the prompt.
   **Proper fix still open:** generate the Available list from the registry
@@ -40,10 +40,10 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
 - **F6 [open]** Xiaomi provider is stale vs the current plan: hardcoded
   `https://api.xiaomi.com/v1/chat/completions` + default model
   `mimo-v2.5-pro`; the live Token Plan is token-plan-sgp + mimo-v2.6-pro.
-  Moot for the directed route (HH → LiteLLM), but the direct provider
+  Moot for the directed route (HH â†’ LiteLLM), but the direct provider
   should be corrected or removed to avoid a trap.
 - **F7 [open]** Fleet-loop readiness gaps for the HH pilot: `pipe` is
-  one-shot (no session resume across cycles, no --dir flag — cwd-based),
+  one-shot (no session resume across cycles, no --dir flag â€” cwd-based),
   and process supervision equivalents to the mimocode loop (caught-up
   markers, report.md cycle) do not exist yet. These are the pilot's
   remaining entry criteria before the hyperharness tab can run on HH.
@@ -57,18 +57,18 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   otherwise). Not an HH defect; recorded so the next builder does not
   rediscover it.
 
-## 2026-12-28 (later) â€” route-matrix session (Bobbi, verified on pink)
+## 2026-12-28 (later) Ã¢â‚¬â€ route-matrix session (Bobbi, verified on pink)
 
-- **F6 [fixed â€” both tables]** The Xiaomi staleness lived in TWO provider
+- **F6 [fixed Ã¢â‚¬â€ both tables]** The Xiaomi staleness lived in TWO provider
   tables: patching the selection table (line ~158) did not affect
-  `ResolveProvider`'s own table (lines ~205â€“206), which pipe actually
+  `ResolveProvider`'s own table (lines ~205Ã¢â‚¬â€œ206), which pipe actually
   uses. Both now default to mimo-v2.6-pro and honor
   XIAOMI_BASE_URL/MIMO_BASE_URL via `xiaomiBaseFromEnv()`. Verified:
   direct route completes the MCP task (26.0 s). Lesson filed for the
-  lane: HH has duplicate provider tables (agent/loop.go Ã—2,
-  internal/ai/llm.go, llm/providers.go) â€” deduplication is a real
+  lane: HH has duplicate provider tables (agent/loop.go Ãƒâ€”2,
+  internal/ai/llm.go, llm/providers.go) Ã¢â‚¬â€ deduplication is a real
   refactor item, not a drive-by.
-- **F10 [trap â€” ops]** `C:\gateway\gateway.env` still holds the OLD
+- **F10 [trap Ã¢â‚¬â€ ops]** `C:\gateway\gateway.env` still holds the OLD
   December MiMo key (tp-, 51 chars, quota-exhausted); the live key is the
   renewed one (ttp-, 52) in hyper's registry Environment, which
   start-gateway.ps1 prefers at launch. Anything reading the FILE value
@@ -78,7 +78,7 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   tracks totals internally. Route comparisons (and fleet cost accounting)
   need usage on stdout or in the exit summary. Small fix, high value.
 - **Route matrix result:** all three MiMo routes pass the identical MCP
-  task â€” DIRECT 26.0 s, Bifrost chain 32.8 s, LiteLLM 21.6 s (n=1 each).
+  task Ã¢â‚¬â€ DIRECT 26.0 s, Bifrost chain 32.8 s, LiteLLM 21.6 s (n=1 each).
   Full table in PARITY.md.
 
 ## 2026-12-29 - HH fleet pilot, bar 1 (Bobbi, verified on pink)
@@ -109,5 +109,7 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   were re-piped (AA direct, Bifrost direct pending Robert key entry).
 
 
-## F12 — No tool-call timeout / no stream read deadline (filed 2026-12-29)
-In pipe mode a hung tool call blocks the cycle indefinitely: on 2026-12-29 the pilot cycle's `git push` over the fleet jump never returned, the process stayed alive, and the session file froze — every liveness signal read "running" while no work completed. Add (a) a per-tool-call timeout and (b) a stream inactivity deadline in the pipe loop; on timeout, end the turn with a recorded error, persist the session, and exit nonzero so the supervisor can rotate. Until F12 lands, HyperHarness must not be the sole route for a second tab.
+## F12 â€” No tool-call timeout / no stream read deadline (filed 2026-12-29)
+In pipe mode a hung tool call blocks the cycle indefinitely: on 2026-12-29 the pilot cycle's `git push` over the fleet jump never returned, the process stayed alive, and the session file froze â€” every liveness signal read "running" while no work completed. Add (a) a per-tool-call timeout and (b) a stream inactivity deadline in the pipe loop; on timeout, end the turn with a recorded error, persist the session, and exit nonzero so the supervisor can rotate. Until F12 lands, HyperHarness must not be the sole route for a second tab.
+
+**FIXED 2026-12-30** (HyperNexus lane, main-approved recommendation #1): per-tool-call deadline (callWithDeadline in agent/loop.go; default 600s, HH_TOOL_TIMEOUT_SECONDS) + stream inactivity deadline (a watchdog cancels the stream context after 300s without a chunk, HH_STREAM_INACTIVITY_SECONDS; the GenerateText fallback carries the same no-response bound). On timeout the turn ends with a recorded F12 error, pipe persists the session and exits nonzero so the supervisor rotates. Tests: agent/loop_f12_test.go (5 tests, all pass; full agent suite green). Live proof: a pipe run against MiMo with a 5s tool deadline cut a 60-second ping at 5.0004s, exited 1, session persisted. The Dec 29 hung cycle (git push, ~7h frozen) was killed to rotate the tab onto the fixed binary.

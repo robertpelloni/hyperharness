@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/robertpelloni/hyperharness/foundation/adapters"
@@ -75,6 +77,11 @@ type AgentLoopConfig struct {
 	WorkingDir   string
 	Registry     *tools.Registry
 	MaxTurns     int
+	// F12 timeouts. Zero resolves from the environment
+	// (HH_TOOL_TIMEOUT_SECONDS / HH_STREAM_INACTIVITY_SECONDS) or the
+	// built-in defaults (600s / 300s) in NewAgentLoop.
+	ToolTimeout             time.Duration
+	StreamInactivityTimeout time.Duration
 }
 
 // AgentLoop is a provider-agnostic agent loop with tool calling
@@ -89,6 +96,9 @@ type AgentLoop struct {
 	hyperAdapter *adapters.HyperCodeAdapter
 	listeners    []LoopEventListener
 	maxTurns     int
+	toolTimeout      time.Duration
+	streamInactivity time.Duration
+	f12Err           atomic.Value // first F12 timeout message (string), if any
 	totalInTok   int
 	totalOutTok  int
 	totalCost    float64
@@ -112,6 +122,8 @@ func NewAgentLoop(cfg AgentLoopConfig) *AgentLoop {
 	hyperAdapter := adapters.NewHyperCodeAdapter(cfg.WorkingDir)
 	kb, _ := memory.NewKnowledgeBase("")
 	systemPrompt := buildUniversalSystemPrompt(cfg.WorkingDir, hyperAdapter)
+	toolTimeout := resolveTimeout(cfg.ToolTimeout, "HH_TOOL_TIMEOUT_SECONDS", 600*time.Second)
+	streamInactivity := resolveTimeout(cfg.StreamInactivityTimeout, "HH_STREAM_INACTIVITY_SECONDS", 300*time.Second)
 	return &AgentLoop{
 		provider:     cfg.Provider,
 		providerName: cfg.ProviderName,
@@ -120,6 +132,8 @@ func NewAgentLoop(cfg AgentLoopConfig) *AgentLoop {
 		toolCache:    cache.New(cache.CacheOptions{MaxSize: 1000, DefaultTTL: 300000}),
 		hyperAdapter: hyperAdapter,
 		maxTurns:     cfg.MaxTurns,
+		toolTimeout:      toolTimeout,
+		streamInactivity: streamInactivity,
 		workingDir:   cfg.WorkingDir,
 		kb:           kb,
 		messages:     []ai.Message{{Role: "system", Content: systemPrompt}},
@@ -278,7 +292,33 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 		var streamingResp *ai.LLMResponse
 		var streamErr error
 
-		streamingResp, streamErr = l.provider.StreamChat(ctx, l.modelName, l.messages, func(chunk string) error {
+		// F12: stream inactivity deadline. If the provider opens a stream
+		// and then goes silent (dead connection, hung upstream), StreamChat
+		// would block forever; the watchdog cancels the stream context
+		// after streamInactivity with no chunk, and Run ends the turn with
+		// a recorded error so the supervisor can rotate.
+		streamCtx, streamCancel := context.WithCancel(ctx)
+		var lastActivity atomic.Int64
+		lastActivity.Store(time.Now().UnixNano())
+		streamDone := make(chan struct{})
+		go func() {
+			ticker := time.NewTicker(2 * time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-streamDone:
+					return
+				case <-ticker.C:
+					if l.streamInactivity > 0 && time.Since(time.Unix(0, lastActivity.Load())) > l.streamInactivity {
+						l.f12Store(fmt.Sprintf("F12: stream inactivity deadline exceeded (no data for %s); turn ended, session persisted, supervisor will rotate", l.streamInactivity))
+						streamCancel()
+						return
+					}
+				}
+			}
+		}()
+		streamingResp, streamErr = l.provider.StreamChat(streamCtx, l.modelName, l.messages, func(chunk string) error {
+			lastActivity.Store(time.Now().UnixNano())
 			// emit() takes l.mu.RLock itself; wrapping it in l.mu.Lock() here
 			// self-deadlocks (RWMutex is not reentrant) on the first chunk.
 			l.emit(LoopEvent{
@@ -287,6 +327,12 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 			})
 			return nil
 		})
+		close(streamDone)
+		streamCancel()
+		if msg := l.f12Take(); msg != "" {
+			l.emit(LoopEvent{Type: LoopEventError, Err: fmt.Errorf("%s", msg)})
+			return finalContent, fmt.Errorf("%s", msg)
+		}
 
 		if streamErr == nil && streamingResp != nil {
 			// Streaming succeeded
@@ -314,6 +360,10 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 			}
 
 			toolResults := l.executeToolCalls(ctx, toolCalls)
+			if msg := l.f12Take(); msg != "" {
+				l.emit(LoopEvent{Type: LoopEventError, Err: fmt.Errorf("%s", msg)})
+				return finalContent, fmt.Errorf("%s", msg)
+			}
 			var rp []string
 			for _, tr := range toolResults {
 				rp = append(rp, fmt.Sprintf("Tool: %s\nResult: %s", tr.Name, tr.Result))
@@ -340,7 +390,34 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 				}
 			}
 
-			resp, err := l.provider.GenerateText(ctx, l.modelName, l.messages)
+			// F12: no-response deadline for the non-streaming fallback -
+			// a provider that never answers must not hang the cycle.
+			type genResult struct {
+				resp *ai.LLMResponse
+				err  error
+			}
+			genCh := make(chan genResult, 1)
+			go func() {
+				r, e := l.provider.GenerateText(ctx, l.modelName, l.messages)
+				genCh <- genResult{r, e}
+			}()
+			var resp *ai.LLMResponse
+			var err error
+			if l.streamInactivity > 0 {
+				select {
+				case gr := <-genCh:
+					resp, err = gr.resp, gr.err
+				case <-time.After(l.streamInactivity):
+					msg := fmt.Sprintf("F12: provider produced no response within %s (no-response deadline); turn ended, session persisted, supervisor will rotate", l.streamInactivity)
+					l.emit(LoopEvent{Type: LoopEventError, Err: fmt.Errorf("%s", msg)})
+					return finalContent, fmt.Errorf("%s", msg)
+				case <-ctx.Done():
+					return finalContent, ctx.Err()
+				}
+			} else {
+				gr := <-genCh
+				resp, err = gr.resp, gr.err
+			}
 			if err != nil {
 				l.emit(LoopEvent{Type: LoopEventError, Err: err})
 				return finalContent, fmt.Errorf("LLM: %w", err)
@@ -369,6 +446,10 @@ func (l *AgentLoop) Run(ctx context.Context, input string) (string, error) {
 			}
 
 			toolResults := l.executeToolCalls(ctx, toolCalls)
+			if msg := l.f12Take(); msg != "" {
+				l.emit(LoopEvent{Type: LoopEventError, Err: fmt.Errorf("%s", msg)})
+				return finalContent, fmt.Errorf("%s", msg)
+			}
 			var rp []string
 			for _, tr := range toolResults {
 				rp = append(rp, fmt.Sprintf("Tool: %s\nResult: %s", tr.Name, tr.Result))
@@ -561,7 +642,12 @@ func (l *AgentLoop) executeTool(ctx context.Context, call ParsedToolCall) (strin
 			return "Access denied: path outside working dir", true
 		}
 	}
-	out, err := tool.Execute(call.Args)
+	out, err, timedOut := callWithDeadline(l.toolTimeout, func() (string, error) { return tool.Execute(call.Args) })
+	if timedOut {
+		msg := fmt.Sprintf("F12: tool %s timed out after %s; turn ended, session persisted, supervisor will rotate", call.Name, l.toolTimeout)
+		l.f12Store(msg)
+		return fmt.Sprintf("Error: tool %s timed out after %s (F12 per-tool-call timeout)", call.Name, l.toolTimeout), true
+	}
 	if err != nil {
 		if out != "" {
 			return out, true
@@ -623,4 +709,64 @@ func estimateCost(provider, model string, inputTok, outputTok int) float64 {
 		return 0
 	}
 	return float64(inputTok)/1e6*pc[0] + float64(outputTok)/1e6*pc[1]
+}
+
+// --- F12 (filed 2026-12-29, fixed 2026-12-30): deadlines so a hung tool
+// call or a silent stream can never block a cycle indefinitely. On any
+// F12 timeout the turn ends with a recorded error; pipe mode persists
+// the session and exits nonzero so the supervisor rotates. ---
+
+// callWithDeadline runs fn and reports timedOut if it does not finish
+// within d. A non-positive d disables the deadline. A result arriving
+// after the deadline is discarded; the abandoned goroutine finishes on
+// its own (or dies with the process in pipe mode).
+func callWithDeadline(d time.Duration, fn func() (string, error)) (string, error, bool) {
+	if d <= 0 {
+		out, err := fn()
+		return out, err, false
+	}
+	type res struct {
+		out string
+		err error
+	}
+	ch := make(chan res, 1)
+	go func() {
+		out, err := fn()
+		ch <- res{out, err}
+	}()
+	select {
+	case r := <-ch:
+		return r.out, r.err, false
+	case <-time.After(d):
+		return "", nil, true
+	}
+}
+
+// resolveTimeout picks the config value, then the env var (whole
+// seconds), then the default.
+func resolveTimeout(cfgVal time.Duration, envName string, def time.Duration) time.Duration {
+	if cfgVal > 0 {
+		return cfgVal
+	}
+	if v := os.Getenv(envName); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			return time.Duration(n) * time.Second
+		}
+	}
+	return def
+}
+
+// f12Store records the first F12 timeout message for this loop.
+func (l *AgentLoop) f12Store(msg string) {
+	l.f12Err.CompareAndSwap(nil, msg)
+}
+
+// f12Take returns the recorded F12 timeout message, if any.
+func (l *AgentLoop) f12Take() string {
+	if v := l.f12Err.Load(); v != nil {
+		if s, ok := v.(string); ok {
+			return s
+		}
+	}
+	return ""
 }
