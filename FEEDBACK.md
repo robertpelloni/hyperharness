@@ -107,3 +107,7 @@ Worked by the hyperharness lane in a recurring tuning pass: fix → test → com
   it remains in the matrix table as a dated historical result, not an
   available route. Pink LiteLLM service stopped after AA and Bifrost
   were re-piped (AA direct, Bifrost direct pending Robert key entry).
+
+
+## F12 — No tool-call timeout / no stream read deadline (filed 2026-12-29)
+In pipe mode a hung tool call blocks the cycle indefinitely: on 2026-12-29 the pilot cycle's `git push` over the fleet jump never returned, the process stayed alive, and the session file froze — every liveness signal read "running" while no work completed. Add (a) a per-tool-call timeout and (b) a stream inactivity deadline in the pipe loop; on timeout, end the turn with a recorded error, persist the session, and exit nonzero so the supervisor can rotate. Until F12 lands, HyperHarness must not be the sole route for a second tab.
