@@ -1,40 +1,66 @@
 # HyperHarness (HyperCode)
 
-HyperHarness is a Go control plane for AI development harnesses: the goal is a single local-first substrate that exposes the tool surface of the popular AI coding harnesses (Claude Code, Codex, Aider, and 15+ others) through one binary — with a TUI dashboard, session continuity, MCP tooling, and knowledge-base ingest. The binary is called `hypercode`.
+A **text-protocol agent harness** in Go: the model drives tools by emitting
+structured tool calls in its reply text, which the harness parses and executes
+— so any OpenAI-compatible model can run a full agent loop with no native
+function-calling requirement. The binary is `hypercode`.
 
-Version **0.5.0-alpha.7** (see `VERSION`) — alpha; interfaces are still moving.
+- **Repo:** `robertpelloni/hyperharness`
+- **Status:** Alpha, in active development. As of **2026-12-29** HyperHarness
+  is being **piloted as the runner for one fleet tab** (the `hyperharness`
+  tab on Robert's pink workstation), one tab at a time, verified, with
+  rollback to the previous runner preserved. It is not a public product yet.
+- **License:** no `LICENSE` file yet — the licensing decision is Robert's and
+  is still open. (The sibling projects HyperNexus, TormentNexus, and
+  AngelAgent settled on AGPL-3.0 on 2026-12-29; that settlement does not
+  extend to this repo until he says so.)
 
-## Status
+## What works today
 
-**Active, alpha.** Last significant activity: **2026-11-12** — merge of a Jules feature branch (Protocol #281). Nov 8–9 work was infrastructure sanitization (web manifests, build scripts, docs) and a deployment-guide update for v0.5.0-alpha.5 and dual binaries.
+- **Pipe mode** (`hypercode pipe`) — headless agent loop over stdin/stdout
+  with JSON events, built for supervisor scripts.
+- **Session persistence** — `--session <file>` saves the full conversation
+  atomically after every turn and reloads it on the next process, so a
+  supervised loop keeps continuity across restarts (verified: context
+  survives across separate processes).
+- **MCP gateway** — connects to the HyperNexus public MCP endpoint and can
+  search and call the live registry corpus (**2,768 servers / 15,888 tools**
+  as of 2026-12-28), with lazy connection and a tools/list cache.
+- **Provider routes** — direct OpenAI-compatible endpoints (the pilot runs
+  direct against Xiaomi MiMo `mimo-v2.6-pro`) or via the Bifrost gateway.
+  MiMo's `<function=>` tool-call dialect is parsed alongside the canonical
+  `<tool_call>` form.
 
-## A note on what's in this repo
+## Known issues (tracked in `FEEDBACK.md`)
 
-GitHub reports this repo's language as TypeScript, which is misleading: the project's own code is **Go** (module `github.com/robertpelloni/hyperharness`, `go.mod` at the root, `cmd/`, `cli/`, `agent/`, `foundation/`). The bulk of the tree is **34 git submodules / vendored reference codebases** — the harness implementations under study for tool-parity work (directories named after the harnesses: `claude-code`, `aider`, `crush`, `copilot-cli`, `gemini-cli`, …) — plus bot-workflow state files (`.borg_queue.db`, session markers) from the development process.
+- **F12 — no per-tool-call timeout and no stream inactivity deadline** in
+  pipe mode: one hung tool call wedged a pilot cycle silently on 2026-12-29.
+  This is the gating defect for migrating a second fleet tab.
+- Token totals can read 0 on streaming routes whose provider omits usage
+  chunks (F11).
 
-Compiled binaries (`hypercode`, `hyperharness`, `hypercode.exe~`, ~30 MB each) are checked into the repo root — build artifacts that should not be tracked.
+## Docs
 
-A near-duplicate of this repo exists under the candlestixxx account (`candlestixxx/hyperharness`, a fork); this is the primary copy.
+- `PARITY.md` — the route/feature parity matrix against the harnesses this
+  project studies, with measured route timings.
+- `FEEDBACK.md` — the defect and ruling log (F1–F12). Where docs conflict
+  with the code, believe the code.
+
+## A note on the tree
+
+The bulk of this repo is **reference submodules** — the harness codebases
+under study for parity work (directories named after the harnesses:
+`claude-code`, `aider`, `cline`, `gemini-cli`, …). The project's own code is
+Go: module `github.com/robertpelloni/hyperharness` (`cmd/`, `agent/`,
+`mcp/`, `tools/`, `foundation/`).
 
 ## Build & run
 
-Prerequisite: Go (the module targets Go 1.26; go.mod is authoritative). `build.sh` / `build.bat` at the root wrap the build.
+Prerequisite: Go (see `go.mod` for the toolchain version).
 
 ```bash
 git clone https://github.com/robertpelloni/hyperharness.git
 cd hyperharness
-go build ./...
-./hypercode --help
-./hypercode tui              # TUI dashboard
-./hypercode ingest ./src     # ingest a tree into the knowledge base
+go build -buildvcs=false -o hypercode ./cmd   # layout per go.mod
+./hypercode pipe --help
 ```
-
-There is also a `Dockerfile` / `Dockerfile.prod` and `docker-compose.yml`.
-
-## Docs
-
-`VISION.md`, `DEPLOY.md`, `docs/PROJECT_STRUCTURE.md`, `docs/analysis/` (harness-by-harness analysis), plus the working notes (`ANALYSIS.md`, `ANALYSIS_GO_PORT.md`, `PORTING_MAP.md`, `AUDIT.md`, `TODO.md`, `HANDOFF.md`) — development artifacts of varying age; where they conflict with the code, believe the code.
-
-## License
-
-MIT (per the project's stated license).
